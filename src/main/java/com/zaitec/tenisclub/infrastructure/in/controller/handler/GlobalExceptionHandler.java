@@ -1,0 +1,22 @@
+//package com.zaitec.tenisclub.infrastructure.in.controller.handler;
+//
+//import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+//import com.zaitec.tenisclub.infrastructure.in.controller.dto.ErrorResponseDTO;
+//import org.springframework.http.HttpStatus;
+//import org.springframework.http.ResponseEntity;
+//import org.springframework.web.bind.annotation.ExceptionHandler;
+//import org.springframework.web.bind.annotation.RestControllerAdvice;
+//
+//@RestControllerAdvice
+//public class GlobalExceptionHandler {
+//
+//    @ExceptionHandler(UserAlreadyExistsException.class)
+//    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(UserAlreadyExistsException ex) {
+//        ErrorResponseDTO error = new ErrorResponseDTO(
+//                HttpStatus.CONFLICT.value(),
+//                "Conflict",
+//                ex.getMessage()
+//        );
+//        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+//    }
+//}
