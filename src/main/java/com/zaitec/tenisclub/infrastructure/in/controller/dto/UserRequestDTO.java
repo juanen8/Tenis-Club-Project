@@ -4,7 +4,9 @@ import lombok.Data;
 
 @Data
 public class UserRequestDTO {
-    private String userName;
+    private String name;
     private String email;
+    private String surname;
     private String password;
+    private String phone;
 }
