@@ -1,10 +1,11 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document;
 
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Document(collection = "users")
 @Data
@@ -13,7 +14,8 @@ public class UserDocument {
 
     @Id
     private String id;
-    private String userName;
+    private String name;
+    private String surname;
     @Indexed(unique = true)
     private String email;
     private String password;
