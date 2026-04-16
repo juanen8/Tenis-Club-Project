@@ -1,12 +1,13 @@
 package com.zaitec.tenisclub.infrastructure.in.controller.dto;
 
 import lombok.Data;
-
+//Paso 5.1. DTO de entrada
+//Esta clase es donde guardamos lo que nos manda el cliente
+//Separando así nuestro dominio de infrastructure
+//No tiene el id el cliente no lo conoce, ni rol
 @Data
 public class UserRequestDTO {
-    private String name;
-    private String surname; 
-    private String email; 
-    private String password; 
-    private String phone; 
+    private String userName;
+    private String email;
+    private String password;
 }
