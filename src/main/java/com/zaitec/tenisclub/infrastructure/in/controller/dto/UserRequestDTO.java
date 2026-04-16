@@ -12,4 +12,5 @@ public class UserRequestDTO {
     private String email;//Obligatorio y que no se repita el mismo email en la base de datos
     private String password;//Obligatorio
     private String phone;// Obligatorio
+    private String role;
 }
