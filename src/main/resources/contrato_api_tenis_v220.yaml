@@ -1,4 +1,4 @@
-openapi: 3.0.3
+usergit config openapi: 3.0.3
 info:
   title: API Club de Tenis - Contrato Corregido y Blindado
   version: 2.2.0
