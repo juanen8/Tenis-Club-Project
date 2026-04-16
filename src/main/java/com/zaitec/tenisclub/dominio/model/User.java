@@ -11,8 +11,11 @@ import lombok.*;
 @AllArgsConstructor
 public class User {
     private String id;
-    private String userName;
+    private String name;
+    private String surname;
     private String email;
     private String password;
+    private String phone;
+    private String role;    
 }
 
