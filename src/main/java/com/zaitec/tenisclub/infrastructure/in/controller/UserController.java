@@ -23,13 +23,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
-        User user = new User(null, request.getUserName(), request.getEmail(), request.getPassword());
+        User user = new User(null, request.getName(), request.getEmail(), request.getPassword());
 
         User nuevoUser = registrarUserUseCase.crearUser(user);
 
         UserResponseDTO response = new UserResponseDTO(
                 nuevoUser.getId(),
-                nuevoUser.getUserName(),
+                nuevoUser.getName(),
                 nuevoUser.getEmail()
         );
 

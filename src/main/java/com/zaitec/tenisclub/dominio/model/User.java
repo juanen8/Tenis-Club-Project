@@ -7,9 +7,12 @@ import lombok.*;
 @AllArgsConstructor
 public class User {
     private String id;
-    private String userName;
-    private String email;
-    private String password;
+    private String name; //Obligatorio
+    private String surname; 
+    private String email; //Obligatorio y no repetido
+    private String password; //Obligatorio
+    private String phone; //Obligatorio
+    private String role;
 }
 
 //hola

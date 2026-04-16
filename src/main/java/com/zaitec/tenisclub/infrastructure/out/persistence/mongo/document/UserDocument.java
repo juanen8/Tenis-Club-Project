@@ -13,8 +13,11 @@ public class UserDocument {
 
     @Id
     private String id;
-    private String userName;
+    private String name;
+    private String surname;
     @Indexed(unique = true)
     private String email;
     private String password;
+    private String phone;
+    private String role;
 }

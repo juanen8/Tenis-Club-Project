@@ -7,6 +7,9 @@ import lombok.Data;
 @AllArgsConstructor
 public class UserResponseDTO {
     private String id;
-    private String userName;
+    private String name;
+    private String surname;
     private String email;
+    private String phone;
+    private String role;
 }
