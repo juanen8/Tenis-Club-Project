@@ -7,7 +7,9 @@ import lombok.Data;
 //No tiene el id el cliente no lo conoce, ni rol
 @Data
 public class UserRequestDTO {
-    private String userName;
+    private String name;
+    private String surname;
     private String email;
     private String password;
+    private String phone;
 }
