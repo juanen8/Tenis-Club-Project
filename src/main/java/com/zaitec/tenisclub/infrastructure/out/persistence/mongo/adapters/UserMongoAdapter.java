@@ -31,18 +31,15 @@ public class UserMongoAdapter implements UserRepository {
 
     @Override
     public User guardar(User user) {
-        UserDocument doc = mapper.toDocument(user); // convierte el dominio a documento de mongo
-        UserDocument savedDoc = mongoRepository.save(doc); // guarda el documento en mongo y obtiene el documento guardado (con id generado)
-        return mapper.toDomain(savedDoc); // convierte el documento guardado (con id) a dominio y lo retorna
-    } //Recorrido completo: User (dominio) → mapper → UserDocument → MongoDB (save) → UserDocument guardado → mapper → User (dominio con ID)
-        /*Dominio → Persistencia
-        Persistencia → Base de datos
-        Base de datos → Persistencia
-        Persistencia → Dominio*/
+        UserDocument doc = mapper.toDocument(user);       // Dominio -> Documento
+        UserDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
+        return mapper.toDomain(savedDoc);                  // Documento -> Dominio
+    }
 
     @Override
     public Optional<User> buscarPorEmail(String email) {
         return mongoRepository.findByEmail(email)
-                .map(mapper::toDomain);
+                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
 }
+
