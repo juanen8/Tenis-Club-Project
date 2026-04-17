@@ -33,7 +33,7 @@ public class UserController {
                 nuevoUser.getId(),
                 nuevoUser.getName(),
                 nuevoUser.getEmail(),
-                nuevoUser.getPassword(), //ojo que nos puede devolver el passwor y no el surnname, posible error
+                nuevoUser.getPassword(), //ojo que nos puede devolver el password y no el surname, posible error
                 nuevoUser.getPhone(),
                 nuevoUser.getRole()
         );
