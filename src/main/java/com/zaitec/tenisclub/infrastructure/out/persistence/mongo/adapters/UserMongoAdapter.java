@@ -10,10 +10,13 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.UserDo
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.mappers.UserMapper;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.UserMongoRepository;
 
-//Paso 7: Repositorio de MongoDB
+//Paso 9: Adapter (implementacion del puerto de salida)
 
-//aqui se implementa la interfaz del repositorio de dominio usando el repositorio de mongo y el mapper para convertir entre el dominio y el documento de mongo
-//desde UserMongoRepository se obtiene el documento de mongo y se convierte a dominio usando el mapper, y desde el dominio se convierte a documento para guardarlo en mongo
+//aqui se implementa la interfaz del repositorio de dominio usando el repositorio de mongo/repository/UserMongoRepository
+// y el mapper para convertir entre el dominio y el documento de mongo
+//desde mongo/repository/UserMongoRepository se obtiene el documento de mongo y
+// se convierte a dominio usando el mapper, y desde el dominio se convierte a
+// mongo/document/Userdocument para guardarlo en mongo.
 
 @Component
 public class UserMongoAdapter implements UserRepository {
