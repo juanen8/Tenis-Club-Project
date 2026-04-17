@@ -1,15 +1,16 @@
 package com.zaitec.tenisclub.infrastructure.in.controller;
 
-import com.zaitec.tenisclub.dominio.model.User;
-import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
-import com.zaitec.tenisclub.infrastructure.in.controller.dto.UserRequestDTO;
-import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.zaitec.tenisclub.dominio.model.User;
+import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.UserRequestDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 
 @RestController
 @RequestMapping("/api/user")
@@ -30,8 +31,8 @@ public class UserController {
         UserResponseDTO response = new UserResponseDTO(
                 nuevoUser.getId(),
                 nuevoUser.getName(),
-                nuevoUser.getEmail(),
-                nuevoUser.getPassword(),
+                nuevoUser.getEmail(),          
+                nuevoUser.getPassword(),// No es recomendable devolver la contraseña en la respuesta
                 nuevoUser.getPhone(),
                 nuevoUser.getRole()
         );
