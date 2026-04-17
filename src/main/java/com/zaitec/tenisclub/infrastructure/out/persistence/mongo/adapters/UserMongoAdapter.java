@@ -12,7 +12,7 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.User
 
 //Paso 9: Adapter (implementacion del puerto de salida)
 
-//aqui se implementa la interfaz del repositorio de dominio usando el repositorio de mongo/repository/UserMongoRepository
+//aqui se implementa la interfaz del infrastructure/mongo/ de dominio usando el repositorio de mongo/repository/UserMongoRepository
 // y el mapper para convertir entre el dominio y el documento de mongo
 //desde mongo/repository/UserMongoRepository se obtiene el documento de mongo y
 // se convierte a dominio usando el mapper, y desde el dominio se convierte a
