@@ -28,11 +28,12 @@ public class UserController {
 
         User nuevoUser = registrarUserUseCase.crearUser(user);
 
+        //
         UserResponseDTO response = new UserResponseDTO(
                 nuevoUser.getId(),
                 nuevoUser.getName(),
-                nuevoUser.getEmail(),          
-                nuevoUser.getPassword(),// No es recomendable devolver la contraseña en la respuesta
+                nuevoUser.getEmail(),
+                nuevoUser.getPassword(), //ojo que nos puede devolver el passwor y no el surnname, posible error
                 nuevoUser.getPhone(),
                 nuevoUser.getRole()
         );
