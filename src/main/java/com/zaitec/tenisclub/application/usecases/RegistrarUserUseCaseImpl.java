@@ -1,6 +1,9 @@
 package com.zaitec.tenisclub.application.usecases;
 
-//import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.zaitec.tenisclub.dominio.model.User;
@@ -28,43 +31,54 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
     */
     @Override
     public User crearUser(User user) {
-        
+
+        //En vez de usar RuntimeException, hemos creado la excepción UserBadResquest que hace referencia a los errores de los datos que pasa el usuario. Cuando un dato es incorrecto lanza la excepción
+        //UserBadRequest, y esta lee el mensaje (message) de la UserBadRequest del caso (ejem: El nombre es obligatorio.)
+        //Nota: CAMBIAR LA ESTRUCTURA IF POR UNA MAS ÓPTIMA. (SWITCH???)
+        //Nota 2: Revisar la expresión regular de la contraseña.
+
         if (user.getName() == null || user.getName().isBlank()) {
-            throw new RuntimeException("El nombre es obligatorio");
+            throw new UserBadRequest("El nombre es obligatorio");
+        }
+
+        if (user.getSurname() == null || user.getSurname().isBlank()) {
+            throw new UserBadRequest("El apellido es obligatorio");
         }
      
         if (!user.getName().matches ("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+$")) {
-            throw new RuntimeException("El nombre solo puede contener letras");
+            throw new UserBadRequest("El nombre solo puede contener letras");
         }
 
         if (user.getEmail() == null || user.getEmail().isBlank()) {
-                throw new RuntimeException("El email es obligatorio");
+                throw new UserBadRequest("El email es obligatorio");
             }
 
         if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-                throw new RuntimeException("El email no tiene un formato válido");
+                throw new UserBadRequest("El email no tiene un formato válido");
             }
 
         if (user.getPassword() == null || user.getPassword().isBlank()) {
-                throw new RuntimeException("La contraseña es obligatoria");
+                throw new UserBadRequest("La contraseña es obligatoria");
             }
             
         if (!user.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,20}$")) {
-                throw new RuntimeException("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números");
+                throw new UserBadRequest("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números");
             }
 
         if (user.getPhone() == null || user.getPhone().isBlank()) {
-                throw new RuntimeException("El teléfono es obligatorio");
+                throw new UserBadRequest("El teléfono es obligatorio");
             }
 
         if (!user.getPhone().matches("^[0-9]{9}$")) {
-                throw new RuntimeException("El teléfono debe tener 9 dígitos ");
+                throw new UserBadRequest("El teléfono debe tener 9 dígitos ");
             }
-
+        //Verificar si ya existe un usuario con mismo email
+        //Si existe lanzamos UserAlreadyExistsException que el GlobalExceptionHandler cogerá y devolverá un 409 Conflict al cliente
         if (userRepository.buscarPorEmail(user.getEmail()).isPresent()) {
-            throw new RuntimeException("Ya existe un usuario con el email: " + user.getEmail());
+            throw new UserAlreadyExistsException("Ya existe un usuario con el email: " + user.getEmail());
         }
        
         return userRepository.guardar(user);
+
     }
 }
