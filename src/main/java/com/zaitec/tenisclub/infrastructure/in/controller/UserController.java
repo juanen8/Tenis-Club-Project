@@ -12,6 +12,12 @@ import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.UserRequestDTO;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 
+
+//Paso 10. Controlador REST
+//El controlador REST es la capa que expone nuestra API al mundo exterior. Es el punto
+//de entrada de las peticiones HTTP. En este caso, tenemos un endpoint para crear un nuevo usuario.
+
+
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -24,20 +30,32 @@ public class UserController {
     //Del user que entiende la BD a user de nuestro dominio
     @PostMapping
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
+        
+        //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
+        //  El id se genera en la capa de persistencia, el role se asigna por defecto a "USER"
+        
         User user = new User(null, request.getName(),request.getSurname(), request.getEmail(), request.getPassword(), request.getPhone(),null );
-
+        
+        // 2. Ejecutar logica de negocio-> Llamamos al caso de uso para crear el usuario, que 
+        // nos devuelve el usuario creado con su id generado y ya guarduado en la base de datos.
+        
         User nuevoUser = registrarUserUseCase.crearUser(user);
 
-        //
+        //3. Modelo de dominio -> Creamos las respuesta DTO a partir del usuario del 
+        // dominio. El DTO de respuesta es el que se va a devolver al cliente, y 
+        // solo contiene los campos que queremos exponer (sin password).
+        //Y crea el nuevo user con los nuevos datos que se han generado en la base de datos, como el id y el role.
+        
         UserResponseDTO response = new UserResponseDTO(
                 nuevoUser.getId(),
                 nuevoUser.getName(),
+                nuevoUser.getSurname(),
                 nuevoUser.getEmail(),
-                nuevoUser.getPassword(), //ojo que nos puede devolver el passwor y no el surnname, posible error
                 nuevoUser.getPhone(),
                 nuevoUser.getRole()
         );
-
+        
+        // 4. Devolver respuesta con status 201 Created
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
