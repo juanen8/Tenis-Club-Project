@@ -20,17 +20,20 @@ public class UserController {
     public UserController(RegistrarUserUseCase registrarUserUseCase) {
         this.registrarUserUseCase = registrarUserUseCase;
     }
-
+    //Del user que entiende la BD hacemos un user de nuestro dominio
     @PostMapping
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
-        User user = new User(null, request.getName(), request.getEmail(), request.getPassword());
+        User user = new User(null, request.getName(), request.getSurname(), request.getEmail(), request.getPassword(), request.getPhone(), null);
 
         User nuevoUser = registrarUserUseCase.crearUser(user);
 
         UserResponseDTO response = new UserResponseDTO(
                 nuevoUser.getId(),
                 nuevoUser.getName(),
-                nuevoUser.getEmail()
+                nuevoUser.getEmail(),
+                nuevoUser.getPassword(),
+                nuevoUser.getPhone(),
+                nuevoUser.getRole()
         );
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);

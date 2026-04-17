@@ -11,11 +11,11 @@ import lombok.*;
 @AllArgsConstructor
 public class User {
     private String id;
-    private String name;
+    private String name;//Obligatorio
     private String surname;
-    private String email;
-    private String password;
-    private String phone;
+    private String email;//Obligatorio y que no se repita el mismo email en la bd
+    private String password;//Obligatorio
+    private String phone;//Obligatorio
     private String role;
 }
 
