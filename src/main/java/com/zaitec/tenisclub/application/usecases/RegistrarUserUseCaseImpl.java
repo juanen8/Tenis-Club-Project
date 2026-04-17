@@ -1,10 +1,11 @@
 package com.zaitec.tenisclub.application.usecases;
 
 //import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import org.springframework.stereotype.Service;
+
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
-import org.springframework.stereotype.Service;
 //Paso 4 - Implementacion del caso de uso
 //El service dice a Spring que cree un objeto de esta clase al arrancar la aplicacíon
 //Implementa el interfaz RegistrarUserUseCase
