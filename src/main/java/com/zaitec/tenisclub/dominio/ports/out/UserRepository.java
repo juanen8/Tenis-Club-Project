@@ -1,8 +1,8 @@
 package com.zaitec.tenisclub.dominio.ports.out;
 
-import com.zaitec.tenisclub.dominio.model.User;
-
 import java.util.Optional;
+
+import com.zaitec.tenisclub.dominio.model.User;
 //Paso 3. Puerto de salida (Repository)
 //Un **puerto de salida** define _que necesita_ el dominio del mundo exterior (en este caso, persistencia).
 //Comunica nuestro dominio con la parte de base de datos
