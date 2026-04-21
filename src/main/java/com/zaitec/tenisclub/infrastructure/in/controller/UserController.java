@@ -1,5 +1,8 @@
 package com.zaitec.tenisclub.infrastructure.in.controller;
 
+import com.zaitec.tenisclub.dominio.ports.in.LoginUserUseCase;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.LoginRequestDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.LoginResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,12 +26,20 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 public class UserController {
 
     private final RegistrarUserUseCase registrarUserUseCase;
+    private final LoginUserUseCase loginUserUseCase;
 
-    public UserController(RegistrarUserUseCase registrarUserUseCase) {
+
+    public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase) {
         this.registrarUserUseCase = registrarUserUseCase;
+
+
+        this.loginUserUseCase = loginUserUseCase;
     }
+
+
+
     //Del user que entiende la BD a user de nuestro dominio
-    @PostMapping
+    @PostMapping("auth/register")
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
         
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
@@ -58,5 +69,15 @@ public class UserController {
         // 4. Devolver respuesta con status 201 Created
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+  @PostMapping("auth/login")
+  public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
+        //Creamos un usuario a partir del request
+     User userLogin= loginUserUseCase.loginUser(request.getEmail(), request.getPassword());
+        //Lo traemos de la base d datos
+      LoginResponseDTO responseDtO = new LoginResponseDTO(userLogin.getName(),userLogin.getSurname(), userLogin.getEmail());
+      return new ResponseEntity<>(responseDtO,HttpStatus.OK);
+      //obtenemos los campos para hacer el response
+
+  }
 
 }

@@ -14,4 +14,5 @@ public interface UserRepository {
     User guardar(User user);
     Optional<User> buscarPorEmail(String email);
     boolean comprobarPassword(String email, String password);
+    User loginOk(String email, String password);
 }

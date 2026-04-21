@@ -3,6 +3,7 @@ import lombok.*;
 
 //Información recibida del cliente para realizar el login
 @Data
+
 public class LoginRequestDTO {
     private String email;
     private String Password;

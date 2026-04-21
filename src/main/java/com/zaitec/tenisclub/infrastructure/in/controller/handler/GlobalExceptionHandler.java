@@ -1,5 +1,6 @@
 package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 
+import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
@@ -33,4 +34,15 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
         //Esta tiene que dar error 400, el cual era validación fallida por nombre, contraseña... En este caso es la contraseña
     }
+
+    @ExceptionHandler(LoginUserException.class)
+    public ResponseEntity<ErrorResponseDTO> handleLoginUserException(LoginUserException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorize",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+    }
+
 }
