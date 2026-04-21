@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class UserResponseDTO {
-   private String id;
+    private String id;
     private String name;//Obligatorio
     private String surname;
     private String email;//Obligatorio y que no se repita el mismo email en la base de datos

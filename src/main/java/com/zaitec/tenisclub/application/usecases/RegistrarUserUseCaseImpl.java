@@ -2,8 +2,6 @@ package com.zaitec.tenisclub.application.usecases;
 
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.zaitec.tenisclub.dominio.model.User;
@@ -34,7 +32,7 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
 
         //En vez de usar RuntimeException, hemos creado la excepción UserBadResquest que hace referencia a los errores de los datos que pasa el usuario. Cuando un dato es incorrecto lanza la excepción
         //UserBadRequest, y esta lee el mensaje (message) de la UserBadRequest del caso (ejem: El nombre es obligatorio.)
-        //Nota: CAMBIAR LA ESTRUCTURA IF POR UNA MAS ÓPTIMA. (SWITCH???)
+
         //Nota 2: Revisar la expresión regular de la contraseña.
 
         if (user.getName() == null || user.getName().isBlank()) {

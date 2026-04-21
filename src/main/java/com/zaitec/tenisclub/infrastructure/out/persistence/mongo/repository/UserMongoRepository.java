@@ -13,4 +13,5 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.UserDo
 public interface UserMongoRepository extends MongoRepository<UserDocument, String> {
     Optional<UserDocument> findByEmail(String email);
     boolean existsByEmail(String email);
+    //Interfaz para ver si coinciden email y password
 }

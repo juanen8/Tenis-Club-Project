@@ -1,4 +1,4 @@
-package com.zaitec.tenisclub.infrastructure.in.controller.dto;
+package com.zaitec.tenisclub.infrastructure.out.persistence.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

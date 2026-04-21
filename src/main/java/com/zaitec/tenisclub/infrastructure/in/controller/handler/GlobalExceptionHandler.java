@@ -2,7 +2,7 @@ package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import com.zaitec.tenisclub.infrastructure.in.controller.dto.ErrorResponseDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

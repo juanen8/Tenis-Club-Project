@@ -693,7 +693,7 @@ components:
       enum: [Disponible, Ocupada, NoDisponible]
       example: "Disponible"
 
-    UsuarioRegistroRequestDTO:
+    UserRequestDTO:
       type: object
       additionalProperties: false
       required: [nombre, email, password, telefono]
