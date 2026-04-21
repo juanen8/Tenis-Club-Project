@@ -6,5 +6,5 @@ import lombok.*;
 
 public class LoginRequestDTO {
     private String email;
-    private String Password;
+    private String password;
 }

@@ -69,8 +69,9 @@ public class UserController {
         // 4. Devolver respuesta con status 201 Created
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
-  @PostMapping("auth/login")
-  public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
+    
+    @PostMapping("auth/login")
+    public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
         //Creamos un usuario a partir del request
      User userLogin= loginUserUseCase.loginUser(request.getEmail(), request.getPassword());
         //Lo traemos de la base d datos

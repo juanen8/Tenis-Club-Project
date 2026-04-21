@@ -20,21 +20,15 @@ public class LoginUserUseCaseImpl implements LoginUserUseCase {
     //comprobando si así si ese usuario esta registrado o no
     @Override
     public User loginUser(String email, String password){
-      if(userRepository.buscarPorEmail(email).isPresent()){
-            //Comprobar contraseña
-          if(userRepository.comprobarPassword(email, password)){
-               return userRepository.loginOk(email, password);
-          }
-          //Contraseña incorrecta o no coincide con ese usuario
-          else{
-              throw new LoginUserException("Credenciales inválidas");
-          }
-
-      }
-      else{
-          // Lanza excepción de que ese email no esta registrado o contraseña incorrecta
-          throw new LoginUserException("Credenciales inválidas");
+        //Buscamos el usuario por email, si no existe lanzamos una excepción de credenciales inválidas
+        User user = userRepository.buscarPorEmail(email)
+        .orElseThrow(() -> new LoginUserException("Credenciales inválidas"));
+        //Si el usuario existe, comprobamos si la contraseña es correcta, si no lo es lanzamos una excepción de credenciales inválidas
+        if (!user.getPassword().equals(password)) {
+        throw new LoginUserException("Credenciales inválidas");
         }
+        //Si el email y la contraseña son correctos, devolvemos el usuario
+        return user;
     }
 
 }

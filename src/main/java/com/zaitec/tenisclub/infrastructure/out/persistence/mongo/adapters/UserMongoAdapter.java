@@ -41,20 +41,5 @@ public class UserMongoAdapter implements UserRepository {
         return mongoRepository.findByEmail(email)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
-    @Override
-    public boolean comprobarPassword(String email, String password){
-        //Obtenemos de la base de datos el userDocmente con ese email
-        Optional<UserDocument> doc = mongoRepository.findByEmail(email);
-        //Obtenemos el password del userDoment lo compramos con la contraseña
-        //proporcionada y devolvemos si coincide o no
-        return (doc.get().getPassword().equals(password));
-    }
-    @Override
-    public User loginOk(String email, String password){
-
-        Optional<UserDocument> doc = mongoRepository.findByEmail(email);
-        return mapper.toDomain(doc.get());
-
-    }
 }
 

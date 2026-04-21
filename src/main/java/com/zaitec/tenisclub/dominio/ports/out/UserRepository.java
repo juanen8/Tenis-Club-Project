@@ -13,6 +13,10 @@ import com.zaitec.tenisclub.dominio.model.User;
 public interface UserRepository {
     User guardar(User user);
     Optional<User> buscarPorEmail(String email);
-    boolean comprobarPassword(String email, String password);
-    User loginOk(String email, String password);
 }
+
+//SOLO acceso a datos
+// Debe hacer:
+// guardar
+// buscar
+// eliminar
