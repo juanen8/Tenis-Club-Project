@@ -1,4 +1,4 @@
-package com.zaitec.tenisclub.infrastructure.in.controller.dto;
+package com.zaitec.tenisclub.infrastructure.out.persistence.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,4 +9,4 @@ public class ErrorResponseDTO {
     private int status;
     private String error;
     private String message;
-}
+} //Cambiado la devolución de "Error" por defecto a una personalizada.

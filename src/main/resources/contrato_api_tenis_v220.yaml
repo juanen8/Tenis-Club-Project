@@ -1,0 +1,1007 @@
+usergit config openapi: 3.0.3
+info:
+  title: API Club de Tenis - Contrato Corregido y Blindado
+  version: 2.2.0
+  description: >
+    API REST para la gestión de socios, autenticación, pistas, disponibilidad y reservas.
+    Incluye JWT Bearer, validaciones de esquema reforzadas, respuestas tipadas,
+    control de roles (Socio/Admin), prevención de solapamientos y errores JSON estandarizados.
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Servidor de desarrollo local
+
+tags:
+  - name: Autenticación
+  - name: Usuarios
+  - name: Pistas
+  - name: Disponibilidad
+  - name: Reservas
+  - name: Administración
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registro de nuevo socio (US-01)
+      description: >
+        Crea un nuevo usuario con rol Socio. El rol no puede ser enviado por el cliente
+        para evitar elevación de privilegios.
+      operationId: registerUsuario
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioRegistroRequestDTO"
+      responses:
+        "201":
+          description: Usuario creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioResponseDTO"
+        "400":
+          description: Bad Request - Datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - El email ya existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Inicio de sesión seguro (US-02)
+      description: >
+        Valida credenciales y devuelve un token JWT válido. El cliente, tras recibir 200,
+        debe redirigir a la vista de "Mis Reservas". Si las credenciales no son correctas,
+        el servidor devolverá un error genérico sin indicar si el fallo es del email o
+        de la contraseña.
+      operationId: loginUsuario
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequestDTO"
+      responses:
+        "200":
+          description: OK - Devuelve Token JWT válido y datos básicos del usuario autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponseDTO"
+        "401":
+          description: Unauthorized - Credenciales inválidas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /usuarios/me:
+    get:
+      tags: [Usuarios]
+      summary: Obtener mi perfil
+      description: Devuelve el perfil del usuario autenticado.
+      operationId: getMiPerfil
+      responses:
+        "200":
+          description: OK - Perfil del usuario autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /usuarios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador del usuario.
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      tags: [Usuarios]
+      summary: Editar perfil (US-11)
+      description: >
+        Permite al socio autenticado actualizar su email y/o teléfono. El servidor debe
+        validar que el recurso coincide con el usuario autenticado o que el actor tiene
+        privilegios suficientes.
+      operationId: updateUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioUpdateRequestDTO"
+      responses:
+        "200":
+          description: OK - Perfil actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioResponseDTO"
+        "400":
+          description: Bad Request - Formato inválido de email o teléfono.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - No puedes editar el perfil de otro socio.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Usuario no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - El email ya está en uso por otro usuario.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /pistas:
+    get:
+      tags: [Pistas]
+      summary: Listado de pistas (US-03)
+      description: Devuelve el listado general de pistas.
+      operationId: listarPistas
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/EstadoPista"
+      responses:
+        "200":
+          description: OK - Lista de pistas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PistaResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    post:
+      tags: [Administración]
+      summary: Crear nueva pista (US-05 / US-07)
+      description: >
+        Solo un usuario con rol Administrador puede crear pistas.
+      operationId: crearPista
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PistaCreateRequestDTO"
+      responses:
+        "201":
+          description: Created - Pista añadida correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PistaResponseDTO"
+        "400":
+          description: Bad Request - Datos de pista inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Se requiere rol Administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Ya existe una pista con ese nombre.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /pistas/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador de la pista.
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags: [Pistas]
+      summary: Obtener detalle de una pista
+      operationId: getPistaById
+      responses:
+        "200":
+          description: OK - Detalle de la pista.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PistaResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    put:
+      tags: [Administración]
+      summary: Editar pista (US-05 / US-07)
+      description: Solo un usuario con rol Administrador puede editar pistas.
+      operationId: updatePista
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PistaUpdateRequestDTO"
+      responses:
+        "200":
+          description: OK - Pista actualizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PistaResponseDTO"
+        "400":
+          description: Bad Request - Datos de pista inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Se requiere rol Administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Ya existe otra pista con ese nombre.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    delete:
+      tags: [Administración]
+      summary: Eliminar pista (US-05 / US-07)
+      description: >
+        Solo un usuario con rol Administrador puede eliminar pistas. El backend puede
+        rechazar la eliminación si existen reservas futuras asociadas.
+      operationId: deletePista
+      responses:
+        "204":
+          description: No Content - Pista eliminada correctamente.
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Se requiere rol Administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - La pista no puede eliminarse porque tiene reservas futuras activas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /disponibilidad:
+    get:
+      tags: [Disponibilidad]
+      summary: Calendario interactivo de disponibilidad (US-03)
+      description: >
+        Devuelve las franjas horarias libres y ocupadas por pista para un rango de fechas.
+        Permite navegación diaria o semanal mediante fechaInicio y fechaFin. El servidor
+        debe optimizar la consulta para devolver solo la disponibilidad del rango solicitado.
+      operationId: consultarDisponibilidad
+      parameters:
+        - name: fechaInicio
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Fecha inicial del rango consultado.
+        - name: fechaFin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Fecha final del rango consultado.
+        - name: idPista
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          description: Filtra la disponibilidad para una pista concreta.
+      responses:
+        "200":
+          description: OK - Disponibilidad obtenida correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisponibilidadResponseDTO"
+        "400":
+          description: Bad Request - Rango de fechas inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /reservas:
+    get:
+      tags: [Reservas]
+      summary: Mis reservas pasadas y futuras (US-10)
+      description: >
+        Devuelve únicamente las reservas del usuario autenticado. Si no existen reservas,
+        se devolverá un listado vacío junto a un mensaje informativo.
+      operationId: listarMisReservas
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/EstadoReserva"
+        - name: fechaDesde
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: fechaHasta
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK - Historial de reservas del usuario autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MisReservasResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    post:
+      tags: [Reservas]
+      summary: Nueva reserva (US-04 / US-08)
+      description: >
+        Crea una nueva reserva para la pista y franja horaria indicada. El backend debe
+        garantizar exclusividad a nivel de servidor frente a peticiones concurrentes,
+        rechazando con 409 cualquier intento de solapamiento.
+      operationId: crearReserva
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservaCreateRequestDTO"
+      responses:
+        "201":
+          description: Created - Reserva confirmada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservaResponseDTO"
+        "400":
+          description: Bad Request - Datos de reserva inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Pista no disponible en la franja solicitada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /reservas/{id}/cancelar:
+    patch:
+      tags: [Reservas]
+      summary: Cancelar reserva futura (US-10)
+      description: >
+        Marca una reserva futura como cancelada y libera la pista en el calendario.
+        Solo puede cancelar la reserva su propietario o un Administrador.
+      operationId: cancelarReserva
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: OK - Reserva cancelada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservaResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - No puedes cancelar una reserva ajena.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Reserva no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - La reserva no puede cancelarse porque ya ha comenzado, ha finalizado o ya estaba cancelada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /admin/usuarios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador del usuario a eliminar.
+        schema:
+          type: integer
+          minimum: 1
+    delete:
+      tags: [Administración]
+      summary: Eliminar usuario (US-06)
+      description: >
+        Solo un Administrador puede eliminar usuarios. No se requiere confirmación de
+        contraseña. El backend debe invalidar la sesión/token del usuario eliminado y
+        preservar la integridad histórica de las reservas mediante borrado lógico
+        y/o anonimización.
+      operationId: deleteUsuario
+      responses:
+        "204":
+          description: No Content - Usuario eliminado correctamente.
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Se requiere rol Administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Usuario no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [timestamp, status, error, code, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-04-06T12:00:00Z"
+        status:
+          type: integer
+          example: 409
+        error:
+          type: string
+          example: "Conflict"
+        code:
+          type: string
+          example: "SLOT_NOT_AVAILABLE"
+        message:
+          type: string
+          maxLength: 300
+          example: "La pista seleccionada ya está reservada en ese horario."
+        path:
+          type: string
+          maxLength: 150
+          example: "/api/v1/reservas"
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationErrorDetailDTO"
+
+    ValidationErrorDetailDTO:
+      type: object
+      additionalProperties: false
+      required: [field, issue]
+      properties:
+        field:
+          type: string
+          maxLength: 50
+          example: "email"
+        issue:
+          type: string
+          maxLength: 200
+          example: "Debe tener formato de email válido."
+
+    LoginRequestDTO:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: "juan@tenis.com"
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 100
+          example: "MiClaveSegura123"
+
+    LoginResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [accessToken, tokenType, expiresIn, usuario]
+      properties:
+        accessToken:
+          type: string
+          minLength: 20
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        tokenType:
+          type: string
+          enum: [Bearer]
+          example: "Bearer"
+        expiresIn:
+          type: integer
+          minimum: 1
+          example: 3600
+        usuario:
+          $ref: "#/components/schemas/UsuarioResumenDTO"
+
+    RolUsuario:
+      type: string
+      enum: [Socio, Admin]
+      example: "Socio"
+
+    EstadoPista:
+      type: string
+      enum: [Disponible, Mantenimiento, FueraDeServicio]
+      example: "Disponible"
+
+    EstadoReserva:
+      type: string
+      enum: [Confirmada, Cancelada]
+      example: "Confirmada"
+
+    EstadoFranja:
+      type: string
+      enum: [Disponible, Ocupada, NoDisponible]
+      example: "Disponible"
+
+    UserRequestDTO:
+      type: object
+      additionalProperties: false
+      required: [nombre, email, password, telefono]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: "^[A-Za-zÁÉÍÓÚáéíóúÑñÜü' .-]{2,80}$"
+          example: "Juan Pérez"
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: "juan@tenis.com"
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 100
+          example: "MiClaveSegura123"
+        telefono:
+          type: string
+          pattern: '^\+?[0-9]{9,15}$'
+          example: "+34600112233"
+
+    UsuarioResumenDTO:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, email, rol]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 10
+        nombre:
+          type: string
+          maxLength: 80
+          example: "Juan Pérez"
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: "juan@tenis.com"
+        rol:
+          $ref: "#/components/schemas/RolUsuario"
+
+    UsuarioResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, email, telefono, rol, activo, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 10
+        nombre:
+          type: string
+          maxLength: 80
+          example: "Juan Pérez"
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: "juan@tenis.com"
+        telefono:
+          type: string
+          pattern: '^\+?[0-9]{9,15}$'
+          example: "+34600112233"
+        rol:
+          $ref: "#/components/schemas/RolUsuario"
+        activo:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T10:15:00Z"
+
+    UsuarioUpdateRequestDTO:
+      type: object
+      additionalProperties: false
+      anyOf:
+        - required: [email]
+        - required: [telefono]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: "nuevoemail@tenis.com"
+        telefono:
+          type: string
+          pattern: '^\+?[0-9]{9,15}$'
+          example: "+34655111222"
+
+    PistaCreateRequestDTO:
+      type: object
+      additionalProperties: false
+      required: [nombre, superficie, estado]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 60
+          pattern: "^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ ._-]{2,60}$"
+          example: "Pista Central"
+        superficie:
+          type: string
+          minLength: 3
+          maxLength: 30
+          enum: [TierraBatida, Césped, Resina, HormigónPoroso]
+          example: "TierraBatida"
+        estado:
+          $ref: "#/components/schemas/EstadoPista"
+
+    PistaUpdateRequestDTO:
+      type: object
+      additionalProperties: false
+      anyOf:
+        - required: [nombre]
+        - required: [superficie]
+        - required: [estado]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 60
+          pattern: "^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ ._-]{2,60}$"
+          example: "Pista Norte"
+        superficie:
+          type: string
+          minLength: 3
+          maxLength: 30
+          enum: [TierraBatida, Césped, Resina, HormigónPoroso]
+          example: "TierraBatida"
+        estado:
+          $ref: "#/components/schemas/EstadoPista"
+
+    PistaResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, superficie, estado, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        nombre:
+          type: string
+          maxLength: 60
+          example: "Pista Central"
+        superficie:
+          type: string
+          example: "TierraBatida"
+        estado:
+          $ref: "#/components/schemas/EstadoPista"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T09:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T09:30:00Z"
+
+    HoraHHmm:
+      type: string
+      pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      example: "18:00"
+
+    ReservaCreateRequestDTO:
+      type: object
+      additionalProperties: false
+      required: [idPista, fecha, horaInicio, duracionMinutos]
+      properties:
+        idPista:
+          type: integer
+          minimum: 1
+          example: 2
+        fecha:
+          type: string
+          format: date
+          example: "2026-04-10"
+        horaInicio:
+          $ref: "#/components/schemas/HoraHHmm"
+        duracionMinutos:
+          type: integer
+          minimum: 30
+          maximum: 180
+          multipleOf: 30
+          example: 60
+
+    ReservaResponseDTO:
+      type: object
+      additionalProperties: false
+      required:
+        [id, idPista, nombrePista, fecha, horaInicio, horaFin, duracionMinutos, estado, createdAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1001
+        idPista:
+          type: integer
+          minimum: 1
+          example: 2
+        nombrePista:
+          type: string
+          maxLength: 60
+          example: "Pista Central"
+        fecha:
+          type: string
+          format: date
+          example: "2026-04-10"
+        horaInicio:
+          $ref: "#/components/schemas/HoraHHmm"
+        horaFin:
+          $ref: "#/components/schemas/HoraHHmm"
+        duracionMinutos:
+          type: integer
+          minimum: 30
+          maximum: 180
+          multipleOf: 30
+          example: 60
+        estado:
+          $ref: "#/components/schemas/EstadoReserva"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T12:30:00Z"
+
+    MisReservasResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [total, items]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          example: 2
+        mensaje:
+          type: string
+          maxLength: 120
+          example: "Aún no tienes reservas"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReservaResponseDTO"
+
+    FranjaDisponibilidadDTO:
+      type: object
+      additionalProperties: false
+      required: [fecha, horaInicio, horaFin, estado]
+      properties:
+        fecha:
+          type: string
+          format: date
+          example: "2026-04-10"
+        horaInicio:
+          $ref: "#/components/schemas/HoraHHmm"
+        horaFin:
+          $ref: "#/components/schemas/HoraHHmm"
+        estado:
+          $ref: "#/components/schemas/EstadoFranja"
+
+    DisponibilidadPistaDTO:
+      type: object
+      additionalProperties: false
+      required: [idPista, nombrePista, estadoPista, franjas]
+      properties:
+        idPista:
+          type: integer
+          minimum: 1
+          example: 2
+        nombrePista:
+          type: string
+          maxLength: 60
+          example: "Pista Central"
+        estadoPista:
+          $ref: "#/components/schemas/EstadoPista"
+        franjas:
+          type: array
+          items:
+            $ref: "#/components/schemas/FranjaDisponibilidadDTO"
+
+    DisponibilidadResponseDTO:
+      type: object
+      additionalProperties: false
+      required: [fechaInicio, fechaFin, generatedAt, pistas]
+      properties:
+        fechaInicio:
+          type: string
+          format: date
+          example: "2026-04-10"
+        fechaFin:
+          type: string
+          format: date
+          example: "2026-04-16"
+        generatedAt:
+          type: string
+          format: date-time
+          example: "2026-04-06T12:45:00Z"
+        pistas:
+          type: array
+          items:
+            $ref: "#/components/schemas/DisponibilidadPistaDTO"

@@ -1,22 +1,59 @@
-//package com.zaitec.tenisclub.infrastructure.in.controller.handler;
-//
-//import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-//import com.zaitec.tenisclub.infrastructure.in.controller.dto.ErrorResponseDTO;
-//import org.springframework.http.HttpStatus;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.ExceptionHandler;
-//import org.springframework.web.bind.annotation.RestControllerAdvice;
-//
-//@RestControllerAdvice
-//public class GlobalExceptionHandler {
-//
-//    @ExceptionHandler(UserAlreadyExistsException.class)
-//    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(UserAlreadyExistsException ex) {
-//        ErrorResponseDTO error = new ErrorResponseDTO(
-//                HttpStatus.CONFLICT.value(),
-//                "Conflict",
-//                ex.getMessage()
-//        );
-//        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
-//    }
-//}
+package com.zaitec.tenisclub.infrastructure.in.controller.handler;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
+import com.zaitec.tenisclub.dominio.exception.LoginUserException;
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(UserAlreadyExistsException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+        //Como tenemos importado el HTTPStatus, este nos devuelve el conflicto dado el caso. 409.
+
+    }
+
+    @ExceptionHandler(UserBadRequest.class)
+    public ResponseEntity<ErrorResponseDTO> handleUserBadRequest(UserBadRequest ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+        //Esta tiene que dar error 400, el cual era validación fallida por nombre, contraseña... En este caso es la contraseña
+    }
+
+    @ExceptionHandler(LoginUserException.class)
+    public ResponseEntity<ErrorResponseDTO> handleLoginUserException(LoginUserException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorized",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+    }
+    @ExceptionHandler(LoginJwtExeption.class)// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
+    public ResponseEntity<ErrorResponseDTO> handleLoginJwtExeption(LoginJwtExeption ex) {// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
+        ErrorResponseDTO error = new ErrorResponseDTO(// Creamos un objeto de error con el mensaje de la excepción y el estado HTTP 401 Unauthorized
+                HttpStatus.UNAUTHORIZED.value(),// El código de estado HTTP 401 Unauthorized indica que la solicitud no ha sido aplicada porque carece de credenciales de autenticación válidas para el recurso de destino.
+                "Unauthorized",// El mensaje de error que se va a devolver al cliente
+                ex.getMessage()// El mensaje de error que se va a devolver al cliente, que es el mensaje que se pasó al lanzar la excepción desde el servicio de JWT
+        );
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);// Devolvemos la respuesta con el objeto de error y el estado HTTP 401 Unauthorized
+    }
+
+}

@@ -1,13 +1,22 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.UserDocument;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.mappers.UserMapper;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.UserMongoRepository;
-import org.springframework.stereotype.Component;
 
-import java.util.Optional;
+//Paso 9: Adapter (implementacion del puerto de salida)
+
+//aqui se implementa la interfaz del infrastructure/mongo/ de dominio usando el repositorio de mongo/repository/UserMongoRepository
+// y el mapper para convertir entre el dominio y el documento de mongo
+//desde mongo/repository/UserMongoRepository se obtiene el documento de mongo y
+// se convierte a dominio usando el mapper, y desde el dominio se convierte a
+// mongo/document/Userdocument para guardarlo en mongo.
 
 @Component
 public class UserMongoAdapter implements UserRepository {
@@ -22,14 +31,15 @@ public class UserMongoAdapter implements UserRepository {
 
     @Override
     public User guardar(User user) {
-        UserDocument doc = mapper.toDocument(user);
-        UserDocument savedDoc = mongoRepository.save(doc);
-        return mapper.toDomain(savedDoc);
+        UserDocument doc = mapper.toDocument(user);       // Dominio -> Documento
+        UserDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
+        return mapper.toDomain(savedDoc);                  // Documento -> Dominio
     }
 
     @Override
     public Optional<User> buscarPorEmail(String email) {
         return mongoRepository.findByEmail(email)
-                .map(mapper::toDomain);
+                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
 }
+
