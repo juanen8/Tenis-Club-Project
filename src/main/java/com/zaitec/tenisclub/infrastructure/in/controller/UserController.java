@@ -49,7 +49,7 @@ public class UserController {
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
         //  El id se genera en la capa de persistencia, el role se asigna por defecto a "USER"
         
-        User user = new User(null, request.getName(),request.getSurname(), request.getEmail(), request.getPassword(), request.getPhone(),null );
+        User user = new User(null, request.getName(),request.getSurname(), request.getEmail(), request.getPassword(), request.getPhone(),request.getRole() );
         
         // 2. Ejecutar logica de negocio-> Llamamos al caso de uso para crear el usuario, que 
         // nos devuelve el usuario creado con su id generado y ya guarduado en la base de datos.

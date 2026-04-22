@@ -75,7 +75,9 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
         if (userRepository.buscarPorEmail(user.getEmail()).isPresent()) {
             throw new UserAlreadyExistsException("Ya existe un usuario con el email: " + user.getEmail());
         }
-       
+
+        //Asignar rol por defecto
+        user.setRole("Socio");
         return userRepository.guardar(user);
 
     }
