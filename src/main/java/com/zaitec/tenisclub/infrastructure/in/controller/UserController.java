@@ -1,8 +1,5 @@
 package com.zaitec.tenisclub.infrastructure.in.controller;
 
-import com.zaitec.tenisclub.dominio.ports.in.LoginUserUseCase;
-import com.zaitec.tenisclub.infrastructure.in.controller.dto.LoginRequestDTO;
-import com.zaitec.tenisclub.infrastructure.out.persistence.dto.LoginResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,9 +8,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.zaitec.tenisclub.dominio.model.User;
+import com.zaitec.tenisclub.dominio.ports.in.LoginUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.LoginRequestDTO;// Importamos el servicio de JWT para generar tokens
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.UserRequestDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.LoginResponseDTO;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
+import com.zaitec.tenisclub.infrastructure.security.JwtService;
 
 
 //Paso 10. Controlador REST
@@ -25,15 +26,18 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 @RequestMapping("/api/user")
 public class UserController {
 
-    private final RegistrarUserUseCase registrarUserUseCase;
-    private final LoginUserUseCase loginUserUseCase;
+    private final RegistrarUserUseCase registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
+    private final LoginUserUseCase loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
+    private final JwtService jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
+   
+
+    public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase, JwtService jwtService) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
+                                                                                                                                //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
+        this.registrarUserUseCase = registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
 
 
-    public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase) {
-        this.registrarUserUseCase = registrarUserUseCase;
-
-
-        this.loginUserUseCase = loginUserUseCase;
+        this.loginUserUseCase = loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
+        this.jwtService = jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
     }
 
 
@@ -73,12 +77,21 @@ public class UserController {
     @PostMapping("auth/login")
     public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
         //Creamos un usuario a partir del request
-     User userLogin= loginUserUseCase.loginUser(request.getEmail(), request.getPassword());
+     User userLogin= loginUserUseCase.loginUser(
+        request.getEmail(), request.getPassword());
         //Lo traemos de la base d datos
-      LoginResponseDTO responseDtO = new LoginResponseDTO(userLogin.getName(),userLogin.getSurname(), userLogin.getEmail());
+
+      String token = jwtService.generateToken(userLogin.getEmail());
+
+      LoginResponseDTO responseDtO = new LoginResponseDTO(
+        userLogin.getName(),
+        userLogin.getSurname(), 
+        userLogin.getEmail(), 
+        token);
+      
       return new ResponseEntity<>(responseDtO,HttpStatus.OK);
       //obtenemos los campos para hacer el response
 
   }
-
+    
 }
