@@ -67,8 +67,8 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
                 throw new UserBadRequest("El teléfono es obligatorio");
             }
 
-        if (!user.getPhone().matches("^[0-9]{9}$")) {
-                throw new UserBadRequest("El teléfono debe tener 9 dígitos ");
+        if (!user.getPhone().matches("^\\\\+?[0-9]{9,15}$")) {
+                throw new UserBadRequest("El teléfono debe tener entre 9 y 15 dígitos ");
             }
         //Verificar si ya existe un usuario con mismo email
         //Si existe lanzamos UserAlreadyExistsException que el GlobalExceptionHandler cogerá y devolverá un 409 Conflict al cliente
