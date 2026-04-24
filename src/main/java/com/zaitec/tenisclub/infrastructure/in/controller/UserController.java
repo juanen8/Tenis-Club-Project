@@ -34,8 +34,6 @@ public class UserController {
     public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase, JwtService jwtService) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
                                                                                                                                 //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
         this.registrarUserUseCase = registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
-
-
         this.loginUserUseCase = loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
         this.jwtService = jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
     }
@@ -43,7 +41,7 @@ public class UserController {
 
 
     //Del user que entiende la BD a user de nuestro dominio
-    @PostMapping("auth/register")
+    @PostMapping("/auth/register")
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
         
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
@@ -74,7 +72,7 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
     
-    @PostMapping("auth/login")
+    @PostMapping("/auth/login")
     public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
         //Creamos un usuario a partir del request
      User userLogin= loginUserUseCase.loginUser(
