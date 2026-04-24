@@ -13,6 +13,6 @@ public interface BookingRepository {
     Booking guardar(Booking booking);
     Optional<Booking> buscarPorUserEmail(String userEmail);
     Optional<Booking> buscarPorCourtName(String courtName);
-    Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime time);
+    Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime);
     
 }

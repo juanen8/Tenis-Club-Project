@@ -13,6 +13,7 @@ public class BookingRequestDTO {
     private String courtName;//Obligatorio
     private String userEmail;//Obligatorio
     private LocalDate date;//Obligatorio
-    private LocalTime time;//Obligatorio
-    private int duration;//Obligatorio
+    private LocalTime startTime;//Obligatorio
+    private LocalTime endTime;//Obligatorio
+    private String status;//Obligatorio
 }

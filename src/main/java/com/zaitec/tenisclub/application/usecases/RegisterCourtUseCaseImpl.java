@@ -30,14 +30,13 @@ public class RegisterCourtUseCaseImpl implements RegisterCourtUseCase {
             throw new IllegalArgumentException("El tipo del court es obligatorio");
         }
 
-        if (court.getCourt_number() <= 0) {
+        if (court.getCourtNumber() <= 0) {
             throw new IllegalArgumentException("El número de pista debe ser un valor positivo");
         }
 
         if (courtRepository.buscarPorNombre(court.getName()).isPresent()) {
             throw new CourtAlreadyExistsException("Ya existe un court con el nombre: " + court.getName());
-        }// Falta hacer HANDLER para esta excepción en el GlobalExceptionHandler, para que devuelva un 409 Conflict 
-
+        }
         return courtRepository.guardar(court);
     }
 }

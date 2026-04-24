@@ -9,5 +9,5 @@ import lombok.Data;
 public class CourtRequestDTO {
     private String name;//Obligatorio
     private String type;//Obligatorio
-    private int court_number;//Obligatorio
+    private int courtNumber;//Obligatorio
 }

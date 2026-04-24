@@ -51,8 +51,8 @@ public class BookingMongoAdapter implements BookingRepository {
     }
 
     @Override
-    public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime time) {
-        return mongoRepository.findByDateAndStartTime(date, time)
+    public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime) {
+        return mongoRepository.findByDateAndStartTime(date, startTime)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
 }

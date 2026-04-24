@@ -21,5 +21,5 @@ public class CourtDocument {
     @Indexed(unique = true)
     private String name;
     private String type;
-    private int court_number;
+    private int courtNumber;
 }

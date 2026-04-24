@@ -1,0 +1,66 @@
+package com.zaitec.tenisclub.infrastructure.in.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.zaitec.tenisclub.dominio.model.Booking;
+import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.BookingRequestDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.BookingResponseDTO;
+
+
+//Paso 10. Controlador REST
+//El controlador REST es la capa que expone nuestra API al mundo exterior. Es el punto
+//de entrada de las peticiones HTTP. En este caso, tenemos un endpoint para crear un nuevo usuario.
+
+
+@RestController
+@RequestMapping("api/reservas")
+public class BookingController {
+
+    private final CreateBookingUseCase createBookingUseCase;// Inyectamos el caso de uso de creación para poder crear nuevas reservas en el endpoint de creación
+
+    public BookingController(CreateBookingUseCase createBookingUseCase) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
+                                                                                                                                //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
+        this.createBookingUseCase = createBookingUseCase;// Inyectamos el caso de uso de creación para poder crear nuevas reservas en el endpoint de creación
+    }
+
+
+    //Del Booking que entiende la BD a Booking de nuestro dominio
+    @PostMapping("/reservas")
+    public ResponseEntity<BookingResponseDTO> crearBooking(@RequestBody BookingRequestDTO request) {
+        
+        //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
+        //  El id se genera en la capa de persistencia, el role se asigna por defecto a "Booking"
+        
+        Booking Booking = new Booking(null, request.getCourtName(),request.getUserEmail(), request.getDate(), request.getStartTime(), request.getEndTime(), request.getStatus());
+        
+        // 2. Ejecutar logica de negocio-> Llamamos al caso de uso para crear el usuario, que 
+        // nos devuelve el usuario creado con su id generado y ya guarduado en la base de datos.
+        
+        Booking nuevoBooking = createBookingUseCase.createBooking(Booking);
+
+        //3. Modelo de dominio -> Creamos las respuesta DTO a partir del usuario del 
+        // dominio. El DTO de respuesta es el que se va a devolver al cliente, y 
+        // solo contiene los campos que queremos exponer (sin password).
+        //Y crea el nuevo Booking con los nuevos datos que se han generado en la base de datos, como el id y el role.
+        
+        BookingResponseDTO response = new BookingResponseDTO(
+                nuevoBooking.getId(),
+                nuevoBooking.getCourtName(),
+                nuevoBooking.getUserEmail(),
+                nuevoBooking.getDate(),
+                nuevoBooking.getStartTime(),
+                nuevoBooking.getEndTime(),
+                nuevoBooking.getStatus()
+        );
+        
+        // 4. Devolver respuesta con status 201 Created
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+    
+}

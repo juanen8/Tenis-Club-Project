@@ -23,7 +23,7 @@ public class BookingDocument {
     private String courtName;
     private String userEmail;
     private LocalDate date;
-    private LocalTime start_time;
-    private LocalTime end_time;
+    private LocalTime startTime;
+    private LocalTime endTime;
     private String status;
 }

@@ -21,14 +21,17 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {// Configuramos la seguridad HTTP para nuestra aplicación
         return http
                 .csrf(csrf -> csrf.disable())// Deshabilitamos CSRF ya que estamos usando JWT para la autenticación y no necesitamos protección contra CSRF
+                .cors(cors -> cors.disable())// Deshabilitamos CORS para permitir solicitudes desde cualquier origen durante desarrollo
                 .authorizeHttpRequests(auth -> auth// Configuramos las rutas que no requieren autenticación, como el registro y el login, y permitimos el acceso a Swagger UI sin autenticación 
                     .requestMatchers(// Permitir el acceso a Swagger UI sin autenticación
                             "/swagger-ui/**",
                             "/v3/api-docs/**",
                             "/swagger-resources/**",
-                            "/webjars/**"
-                    ).permitAll()// Permitir el acceso a las rutas de autenticación sin autenticación
-                        .requestMatchers("/api/user/auth/**").permitAll()// Cualquier otra ruta requiere autenticación
+                            "/webjars/**",
+                            "/api/user/auth/**"                            
+                    ).permitAll()
+                    // Permitir el acceso a las rutas de autenticación sin autenticación
+                        .requestMatchers("/api/pistas/**").hasRole("ADMIN")// Cualquier otra ruta requiere autenticación
                         .anyRequest().authenticated()// Cualquier otra ruta requiere autenticación
                 )
             

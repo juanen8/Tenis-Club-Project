@@ -11,5 +11,5 @@ public class CourtResponseDTO {
     private String id;
     private String name;
     private String type;
-    private int court_number;
+    private int courtNumber;
 }
