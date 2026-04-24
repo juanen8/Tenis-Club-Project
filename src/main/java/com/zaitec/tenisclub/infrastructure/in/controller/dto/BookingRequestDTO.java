@@ -10,8 +10,8 @@ import lombok.Data;
 //No tiene el Id el cliente no lo conoce, ni rol
 @Data
 public class BookingRequestDTO {
-    private String courtId;//Obligatorio
-    private String userId;//Obligatorio
+    private String courtName;//Obligatorio
+    private String userEmail;//Obligatorio
     private LocalDate date;//Obligatorio
     private LocalTime time;//Obligatorio
     private int duration;//Obligatorio

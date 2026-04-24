@@ -1,6 +1,8 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 
 import java.util.Optional;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import org.springframework.stereotype.Component;
 
@@ -34,5 +36,23 @@ public class BookingMongoAdapter implements BookingRepository {
         BookingDocument doc = mapper.toDocument(Booking);       // Dominio -> Documento
         BookingDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
         return mapper.toDomain(savedDoc);                  // Documento -> Dominio
+    }
+
+    @Override
+    public Optional<Booking> buscarPorUserEmail(String userEmail) {
+        return mongoRepository.findByUserEmail(userEmail)
+                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+    }
+
+    @Override   
+    public Optional<Booking> buscarPorCourtName(String courtName) {
+        return mongoRepository.findByCourtName(courtName)
+                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+    }
+
+    @Override
+    public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime time) {
+        return mongoRepository.findByDateAndStartTime(date, time)
+                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
 }

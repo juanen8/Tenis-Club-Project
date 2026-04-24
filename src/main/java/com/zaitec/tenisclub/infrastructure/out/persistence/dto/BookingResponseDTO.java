@@ -12,8 +12,8 @@ import lombok.Data;
 @AllArgsConstructor
 public class BookingResponseDTO {
     private String id;
-    private String courtId;
-    private String userId;
+    private String courtName;
+    private String userEmail;
     private LocalDate date;
     private LocalTime start_time;
     private LocalTime end_time;

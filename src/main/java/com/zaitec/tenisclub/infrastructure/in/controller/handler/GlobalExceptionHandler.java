@@ -10,6 +10,7 @@ import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
+import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -54,6 +55,16 @@ public class GlobalExceptionHandler {
                 ex.getMessage()// El mensaje de error que se va a devolver al cliente, que es el mensaje que se pasó al lanzar la excepción desde el servicio de JWT
         );
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);// Devolvemos la respuesta con el objeto de error y el estado HTTP 401 Unauthorized
+    }
+
+    @ExceptionHandler(CourtAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCourtAlreadyExists(CourtAlreadyExistsException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
 }
