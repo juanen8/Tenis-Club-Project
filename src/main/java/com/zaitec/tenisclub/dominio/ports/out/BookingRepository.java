@@ -14,5 +14,6 @@ public interface BookingRepository {
     Optional<Booking> buscarPorUserEmail(String userEmail);
     Optional<Booking> buscarPorCourtName(String courtName);
     Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime);
-    
+    Optional<Booking> buscarPorisCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime);
+    boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime);
 }

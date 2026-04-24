@@ -3,6 +3,7 @@ package com.zaitec.tenisclub.infrastructure.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -21,6 +22,9 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {// Configuramos la seguridad HTTP para nuestra aplicación
         return http
                 .csrf(csrf -> csrf.disable())// Deshabilitamos CSRF ya que estamos usando JWT para la autenticación y no necesitamos protección contra CSRF
+                
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
                 .authorizeHttpRequests(auth -> auth// Configuramos las rutas que no requieren autenticación, como el registro y el login, y permitimos el acceso a Swagger UI sin autenticación 
                     .requestMatchers(// Permitir el acceso a Swagger UI sin autenticación
                             "/swagger-ui/**",

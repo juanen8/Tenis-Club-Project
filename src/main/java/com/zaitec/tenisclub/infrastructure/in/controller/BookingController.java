@@ -19,7 +19,7 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.dto.BookingResponseDT
 
 
 @RestController
-@RequestMapping("api/reservas")
+@RequestMapping("api/auth")
 public class BookingController {
 
     private final CreateBookingUseCase createBookingUseCase;// Inyectamos el caso de uso de creación para poder crear nuevas reservas en el endpoint de creación
@@ -31,7 +31,7 @@ public class BookingController {
 
 
     //Del Booking que entiende la BD a Booking de nuestro dominio
-    @PostMapping("/reservas")
+    @PostMapping("/booking")// Endpoint para crear una nueva reserva. Recibe un DTO de solicitud con los datos necesarios para crear la reserva, y devuelve un DTO de respuesta con los datos de la reserva creada.
     public ResponseEntity<BookingResponseDTO> crearBooking(@RequestBody BookingRequestDTO request) {
         
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
@@ -62,5 +62,4 @@ public class BookingController {
         // 4. Devolver respuesta con status 201 Created
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
-    
 }
