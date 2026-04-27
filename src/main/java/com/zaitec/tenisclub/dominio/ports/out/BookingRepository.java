@@ -4,8 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
 
-
-
 import com.zaitec.tenisclub.dominio.model.Booking;
 
 

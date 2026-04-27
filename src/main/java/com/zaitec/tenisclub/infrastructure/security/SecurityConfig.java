@@ -2,6 +2,7 @@ package com.zaitec.tenisclub.infrastructure.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -33,8 +34,9 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
                             "/webjars/**",
                             "/api/user/auth/**"                          
                     ).permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
                     // Permitir el acceso a las rutas de autenticación sin autenticación
-                        .requestMatchers("/api/pistas/**").hasRole("ADMIN")// Cualquier otra ruta requiere autenticación
+                    .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN", "SOCIO")// Cualquier otra ruta requiere autenticación
                         .anyRequest().authenticated()// Cualquier otra ruta requiere autenticación
                 )
             

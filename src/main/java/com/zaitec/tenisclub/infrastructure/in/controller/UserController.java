@@ -79,7 +79,7 @@ public class UserController {
         request.getEmail(), request.getPassword());
         //Lo traemos de la base d datos
 
-      String token = jwtService.generateToken(userLogin.getEmail());
+      String token = jwtService.generateToken(userLogin.getEmail(), userLogin.getRole());
 
       LoginResponseDTO responseDtO = new LoginResponseDTO(
         userLogin.getName(),

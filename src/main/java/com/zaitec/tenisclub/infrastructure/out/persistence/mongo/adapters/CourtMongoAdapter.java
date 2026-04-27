@@ -1,5 +1,6 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
@@ -40,5 +41,13 @@ public class CourtMongoAdapter implements CourtRepository {
     public Optional<Court> buscarPorNombre(String name) {
         return mongoRepository.findByName(name)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+    }
+
+    @Override
+    public List<Court> findAll() {
+        return mongoRepository.findAll()
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }

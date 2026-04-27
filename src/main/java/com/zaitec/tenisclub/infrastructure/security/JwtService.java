@@ -38,6 +38,17 @@ private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // 
                 .compact(); // Compila el token en una cadena compacta
           
     }
+
+    public String generateToken(String email, String role) {
+        return Jwts.builder()
+                .setSubject(email)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
     public String extractEmail(String token) {
     try {
         return Jwts.parserBuilder()// Configura el parser de JWT
@@ -51,6 +62,21 @@ private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // 
         throw new LoginJwtExeption("El token ha expirado. Por favor, logueate de nuevo.");//
     } catch (JwtException e) {
         throw new LoginJwtExeption("Token inválido.");// Aquí es donde manejas que el token es inválido por cualquier otra razón (firma incorrecta, formato incorrecto, etc.)
+    }
+}
+
+public String extractRole(String token) {
+    try {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .get("role", String.class);
+    } catch (ExpiredJwtException e) {
+        throw new LoginJwtExeption("El token ha expirado. Por favor, logueate de nuevo.");
+    } catch (JwtException e) {
+        throw new LoginJwtExeption("Token inválido.");
     }
 }
 }
