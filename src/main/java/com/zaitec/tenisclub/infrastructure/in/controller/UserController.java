@@ -41,7 +41,7 @@ public class UserController {
 
 
     //Del user que entiende la BD a user de nuestro dominio
-    @PostMapping("/auth/register")
+    @PostMapping("/api/v1/auth/register")
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
         
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
