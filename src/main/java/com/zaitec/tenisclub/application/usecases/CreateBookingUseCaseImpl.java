@@ -4,7 +4,6 @@ package com.zaitec.tenisclub.application.usecases;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
@@ -33,19 +32,28 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
     @Override
     public Booking execute(Booking booking) {
 
-        // 1. Obtener el usuario autenticado desde el token
+        // Validamos que la reserva sea de 1 hora exacta (Regla de oro)
+        // 1. Calculamos la diferencia entre fin e inicio
+        long minutos = java.time.Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
+
+        // 2. Si no son 60 minutos, lanzamos un error que Swagger mostrará
+        if (minutos != 60) {
+        throw new RuntimeException("Error: Las reservas deben ser de intervalos exactos de 1 hora.");
+     }
+
+        // 3. Obtener el usuario autenticado desde el token
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        // 2. Validar que el usuario existe en nuestra DB
+        // 4. Validar que el usuario existe en nuestra DB
         if (userRepository.buscarPorEmail(emailLogueado).isEmpty()) {
             throw new RuntimeException("Usuario no encontrado");
         }
-        // 3. Validar que la pista existe
+        // 5. Validar que la pista existe
         if (courtRepository.buscarPorNombre(booking.getCourtName()).isEmpty()) {
             throw new RuntimeException("La pista seleccionada no existe");
         }
 
-        // 4. Validar disponibilidad (Regla de oro)
+        // 6. Validar disponibilidad (Regla de oro)
         // Buscamos si hay reservas para esa pista en ese rango horario
         boolean estaOcupada = bookingRepository.isCourtOccupied(
             booking.getCourtName(), 
@@ -58,7 +66,7 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new RuntimeException("La pista ya está reservada en ese horario");
         }
 
-        // 5. Setear datos por defecto
+        // 7. Setear datos por defecto
         booking.setStatus("CONFIRMADA");
         
         return bookingRepository.guardar(booking);
