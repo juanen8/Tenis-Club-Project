@@ -10,6 +10,7 @@ import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
 
 @RestControllerAdvice
@@ -65,5 +66,11 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(BookingConflictException.class)
+    public ResponseEntity<String> handleConflict(BookingConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(ex.getMessage());
     }
 }

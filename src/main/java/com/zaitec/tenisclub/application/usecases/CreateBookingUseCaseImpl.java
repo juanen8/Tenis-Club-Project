@@ -1,6 +1,7 @@
 package com.zaitec.tenisclub.application.usecases;
 
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +10,7 @@ import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 
 
 @Service
@@ -26,8 +28,12 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
 
     @Override
     public Booking createBooking(Booking booking) {
-        // Registramos la reserva en la base de datos
-        return bookingRepository.guardar(booking);
+        try {
+            return bookingRepository.guardar(booking);// Registramos la reserva en la base de datos
+
+        } catch (DataIntegrityViolationException e) { 
+            throw new BookingConflictException("Franja ya reservada"); // se lanza una excepcion si se reserva una franja horaria ya ocupada
+        }
     }
     @Override
     public Booking execute(Booking booking) {

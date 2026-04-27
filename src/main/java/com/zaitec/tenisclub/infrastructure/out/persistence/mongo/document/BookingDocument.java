@@ -1,6 +1,7 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 
@@ -14,6 +15,11 @@ import java.time.LocalTime;
 //
 //En este caso, es una clase con anotaciones de MongoDB (@Document) que representa un usuario. Tiene los mismos campos que el modelo de dominio, pero con anotaciones específicas de MongoDB para indicar cómo se debe guardar en la base de datos. Por ejemplo, el campo email tiene la anotación @Indexed(unique = true) para indicar que debe ser único en la base de datos. El campo id tiene la anotación @Id para indicar que es el identificador del documento en MongoDB.
 @Document(collection = "bookings")
+@CompoundIndex( // Índice compuesto para garantizar la unicidad de las reservas por pista, fecha y hora
+    name = "uq_booking_court_date_time",
+    def = "{'courtId': 1, 'date': 1, 'startTime': 1}",
+    unique = true
+)
 @Data
 @NoArgsConstructor
 public class BookingDocument {
@@ -27,3 +33,14 @@ public class BookingDocument {
     private LocalTime endTime;
     private String status;
 }
+
+
+// 2. BASE DE DATOS (externo a ti)
+
+// Esto se lo tienes que pasar a ellos:
+
+// ALTER TABLE booking
+// ADD CONSTRAINT uq_booking_court_date_time
+// UNIQUE (court_id, date, start_time);
+
+// ✔️ ESTE es el verdadero bloqueo del solapamiento

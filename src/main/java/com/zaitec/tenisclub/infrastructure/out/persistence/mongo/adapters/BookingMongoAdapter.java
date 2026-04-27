@@ -6,7 +6,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import org.springframework.stereotype.Component;
+import org.springframework.dao.DuplicateKeyException;
 
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.BookingDocument;
@@ -34,9 +36,13 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Booking guardar(Booking Booking) {
-        BookingDocument doc = mapper.toDocument(Booking);       // Dominio -> Documento
-        BookingDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
-        return mapper.toDomain(savedDoc);                  // Documento -> Dominio
+        try {
+            BookingDocument doc = mapper.toDocument(Booking);       // Dominio -> Documento
+            BookingDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
+            return mapper.toDomain(savedDoc);                  // Documento -> Dominio
+        } catch (DuplicateKeyException e) {
+            throw new BookingConflictException("Franja ya reservada");// Si se lanza una excepción de clave duplicada, significa que ya existe una reserva para esa franja horaria, por lo que lanzamos una excepción personalizada de conflicto de reserva.
+        }
     }
 
     @Override
