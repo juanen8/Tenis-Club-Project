@@ -30,19 +30,10 @@ public class UserController {
     private final LoginUserUseCase loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
     private final JwtService jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
    
-<<<<<<< feature/Endpoint-POST-/pistas-con-validaciones,-control-de-rol
 
     public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase, JwtService jwtService) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
                                                                                                                                 //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
         this.registrarUserUseCase = registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
-=======
-
-    public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase, JwtService jwtService) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
-                                                                                                                                //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
-        this.registrarUserUseCase = registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
-
-
->>>>>>> develop
         this.loginUserUseCase = loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
         this.jwtService = jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
     }
@@ -50,11 +41,7 @@ public class UserController {
 
 
     //Del user que entiende la BD a user de nuestro dominio
-<<<<<<< feature/Endpoint-POST-/pistas-con-validaciones,-control-de-rol
     @PostMapping("/auth/register")
-=======
-    @PostMapping("auth/register")
->>>>>>> develop
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
         
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
@@ -85,22 +72,14 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
     
-<<<<<<< feature/Endpoint-POST-/pistas-con-validaciones,-control-de-rol
     @PostMapping("/auth/login")
-=======
-    @PostMapping("auth/login")
->>>>>>> develop
     public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request){
         //Creamos un usuario a partir del request
      User userLogin= loginUserUseCase.loginUser(
         request.getEmail(), request.getPassword());
         //Lo traemos de la base d datos
 
-<<<<<<< feature/Endpoint-POST-/pistas-con-validaciones,-control-de-rol
       String token = jwtService.generateToken(userLogin.getEmail(), userLogin.getRole());
-=======
-      String token = jwtService.generateToken(userLogin.getEmail());
->>>>>>> develop
 
       LoginResponseDTO responseDtO = new LoginResponseDTO(
         userLogin.getName(),
