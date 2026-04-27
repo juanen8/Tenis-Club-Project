@@ -39,14 +39,14 @@ private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // 
           
     }
 
-    public String generateToken(String email, String role) {
-        return Jwts.builder()
-                .setSubject(email)
-                .claim("role", role)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
-                .compact();
+    public String generateToken(String email, String role) { // Sobrecarga del método para incluir el rol del usuario en el token
+        return Jwts.builder() // Construye el token JWT 
+                .setSubject(email) // Establece el sujeto del token (en este caso, el email del usuario)
+                .claim("role", role) // Agrega una reclamación personalizada al token para incluir el rol del usuario
+                .setIssuedAt(new Date())  // Establece la fecha de emisión del token
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // Establece la fecha de expiración del token
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256) // Firma el token con la clave secreta y el algoritmo HS256
+                .compact(); // Compila el token en una cadena compacta
     }
 
     public String extractEmail(String token) {
@@ -65,14 +65,14 @@ private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // 
     }
 }
 
-public String extractRole(String token) {
+public String extractRole(String token) { // Método para extraer el rol del usuario desde el token JWT
     try {
         return Jwts.parserBuilder()
-                .setSigningKey(getSigningKey())
+                .setSigningKey(getSigningKey()) // Establece la clave de firma para validar el token
                 .build()
-                .parseClaimsJws(token)
+                .parseClaimsJws(token) // Analiza el token y obtiene las reclamaciones (claims)
                 .getBody()
-                .get("role", String.class);
+                .get("role", String.class); // Obtiene la reclamación personalizada "role" del token, que contiene el rol del usuario
     } catch (ExpiredJwtException e) {
         throw new LoginJwtExeption("El token ha expirado. Por favor, logueate de nuevo.");
     } catch (JwtException e) {

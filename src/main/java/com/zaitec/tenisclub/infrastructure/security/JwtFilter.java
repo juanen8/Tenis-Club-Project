@@ -44,12 +44,12 @@ public class JwtFilter extends OncePerRequestFilter {// Filtro de seguridad que 
         
         request.setAttribute("userEmail", email);// Establecemos el email del usuario como un atributo en la solicitud para que pueda ser utilizado en los controladores y servicios. Esto nos permite acceder al email del usuario autenticado en cualquier parte de la aplicación a través de la solicitud.
 
-        var authority = role == null || role.isBlank()
-            ? Collections.<SimpleGrantedAuthority>emptyList()
-            : Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
+        var authority = role == null || role.isBlank() // Si el rol es nulo o está en blanco, no asignamos ninguna autoridad al usuario. De lo contrario, asignamos una autoridad basada en el rol extraído del token (por ejemplo, "ROLE_ADMIN" o "ROLE_SOCIO").
+            ? Collections.<SimpleGrantedAuthority>emptyList() // Si el rol es nulo o está en blanco, no asignamos ninguna autoridad al usuario, por lo que devolvemos una lista vacía de autoridades.
+            : Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())); // Si el rol no es nulo ni está en blanco, asignamos una autoridad basada en el rol extraído del token. 
 
-        var authentication = new UsernamePasswordAuthenticationToken(email, null, authority);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        var authentication = new UsernamePasswordAuthenticationToken(email, null, authority); // Creamos un objeto de autenticación de Spring Security (UsernamePasswordAuthenticationToken) utilizando el email del usuario como principal, sin credenciales (null), y con las autoridades asignadas basadas en el rol extraído del token. Este objeto de autenticación se utilizará para establecer la identidad del usuario en el contexto de seguridad de Spring Security.
+        SecurityContextHolder.getContext().setAuthentication(authentication); // Establecemos el objeto de autenticación en el contexto de seguridad de Spring Security, lo que indica que el usuario ha sido autenticado correctamente y su identidad está disponible para ser utilizada en los controladores y servicios de la aplicación.
 
         filterChain.doFilter(request, response);// Pasamos la solicitud al siguiente filtro en la cadena de filtros de seguridad de Spring Security después de haber validado el token JWT y establecido el email del usuario en la solicitud.
         } catch (LoginJwtExeption e) {// Si ocurre una excepción de autenticación relacionada con el token JWT (como un token expirado o inválido), capturamos la excepción y devolvemos una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.

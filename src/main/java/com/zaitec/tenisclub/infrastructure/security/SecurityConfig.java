@@ -32,7 +32,8 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
                             "/v3/api-docs/**",
                             "/swagger-resources/**",
                             "/webjars/**",
-                            "/api/user/auth/**"                          
+                            "/api/user/auth/**",
+                            "/api/auth/booking/**"                          
                     ).permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
                     // Permitir el acceso a las rutas de autenticación sin autenticación
