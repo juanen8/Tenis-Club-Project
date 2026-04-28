@@ -37,7 +37,7 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
                     ).permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
                     // Permitir el acceso a las rutas de autenticación sin autenticación
-                    .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN", "SOCIO")// Cualquier otra ruta requiere autenticación
+                    .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN")// Cualquier otra ruta requiere autenticación
                         .anyRequest().authenticated()// Cualquier otra ruta requiere autenticación
                 )
             

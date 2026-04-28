@@ -5,12 +5,12 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
-import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 
 
 @Service
@@ -72,8 +72,7 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new RuntimeException("La pista ya está reservada en ese horario");
         }
 
-        // 7. Setear datos por defecto
-        booking.setStatus("CONFIRMADA");
+        
         
         return bookingRepository.guardar(booking);
     }

@@ -8,7 +8,7 @@ import lombok.Data;
 //Separando así nuestro dominio de infrastructure
 //No tiene el Id el cliente no lo conoce, ni rol
 
-@Valid
+@Valid//Para validar los campos de esta clase, como el email o el password
 @Data
 public class UserRequestDTO {
     private String name;//Obligatorio
