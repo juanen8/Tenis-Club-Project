@@ -5,13 +5,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
+import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
-import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
-import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -68,9 +69,23 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(BookingBadRequestException.class)
+    public ResponseEntity<ErrorResponseDTO> handleBookingBadRequest(BookingBadRequestException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(BookingConflictException.class)
-    public ResponseEntity<String> handleConflict(BookingConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-            .body(ex.getMessage());
+    public ResponseEntity<ErrorResponseDTO> handleConflict(BookingConflictException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }

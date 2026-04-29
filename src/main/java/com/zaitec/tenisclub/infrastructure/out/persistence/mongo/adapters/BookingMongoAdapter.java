@@ -1,12 +1,12 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 
-import java.util.Optional;
-import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
 
-import org.springframework.stereotype.Component;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Component;
 
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.model.Booking;
@@ -35,14 +35,22 @@ public class BookingMongoAdapter implements BookingRepository {
     }
 
     @Override
-    public Booking guardar(Booking Booking) {
+    public Booking guardar(Booking Booking) {// El método guardar es el encargado de guardar una nueva reserva en la base de datos. Recibe un objeto Booking del dominio, lo convierte a un BookingDocument para guardarlo en MongoDB, y luego convierte el documento guardado de vuelta a un objeto Booking del dominio para devolverlo. Si se produce una excepción de clave duplicada (DuplicateKeyException) al intentar guardar el documento, se lanza una excepción personalizada de conflicto de reserva (BookingConflictException) para indicar que ya existe una reserva para esa franja horaria.
         try {
             BookingDocument doc = mapper.toDocument(Booking);       // Dominio -> Documento
+            doc.setId(buildSlotId(Booking));// Generar un ID único basado en la pista, fecha y hora para evitar solapamientos
             BookingDocument savedDoc = mongoRepository.save(doc); // Guardar en MongoDB
             return mapper.toDomain(savedDoc);                  // Documento -> Dominio
         } catch (DuplicateKeyException e) {
             throw new BookingConflictException("Franja ya reservada");// Si se lanza una excepción de clave duplicada, significa que ya existe una reserva para esa franja horaria, por lo que lanzamos una excepción personalizada de conflicto de reserva.
         }
+    }
+
+    private String buildSlotId(Booking booking) {// Método para construir un ID único basado en la pista, fecha y hora de inicio de la reserva. Esto se utiliza para garantizar que no se puedan crear reservas solapadas para la misma pista, fecha y hora.
+        return String.format("%s|%s|%s",// Construimos el ID concatenando el nombre de la pista, la fecha y la hora de inicio, separados por un delimitador (en este caso, "|"). Esto garantiza que cada combinación de pista, fecha y hora de inicio tenga un ID único.
+                booking.getCourtName().trim().toLowerCase(),// El nombre de la pista se normaliza eliminando espacios y convirtiendo a minúsculas para evitar problemas de formato que puedan causar colisiones de ID.
+                booking.getDate(),// La fecha de la reserva se incluye tal cual, ya que es parte de la clave única.
+                booking.getStartTime());// La hora de inicio de la reserva también se incluye tal cual, ya que es parte de la clave única.
     }
 
     @Override

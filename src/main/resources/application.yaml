@@ -3,4 +3,5 @@ spring:
     name: tenisclub
   data:
     mongodb:
-      uri: mongodb://localhost:27017/tenisclub
+      uri: ${MONGODB_URI:mongodb://localhost:27017/tenisclub}
+      auto-index-creation: true

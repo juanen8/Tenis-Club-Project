@@ -37,12 +37,12 @@ public class BookingController {
         //1. DTO de entrada -> Creamos a partir del DTO de entrada un usuario del dominio.
         //  El id se genera en la capa de persistencia, el role se asigna por defecto a "Booking"
         
-        Booking Booking = new Booking(null, request.getCourtName(),request.getUserEmail(), request.getDate(), request.getStartTime(), request.getEndTime(), request.getStatus());
+        Booking booking = new Booking(null, request.getCourtName(), null, request.getDate(), request.getStartTime(), request.getEndTime(), null);
         
         // 2. Ejecutar logica de negocio-> Llamamos al caso de uso para crear el usuario, que 
         // nos devuelve el usuario creado con su id generado y ya guarduado en la base de datos.
         
-        Booking nuevoBooking = createBookingUseCase.createBooking(Booking);
+        Booking nuevoBooking = createBookingUseCase.execute(booking);
 
         //3. Modelo de dominio -> Creamos las respuesta DTO a partir del usuario del 
         // dominio. El DTO de respuesta es el que se va a devolver al cliente, y 

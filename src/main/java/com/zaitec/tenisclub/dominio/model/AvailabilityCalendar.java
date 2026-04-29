@@ -13,4 +13,8 @@ public class AvailabilityCalendar {
        private LocalTime startTime;// Hora de inicio de la disponibilidad
        private LocalTime endTime;// Hora de fin de la disponibilidad
        private boolean isAvailable;// True si está disponible, false si no lo está
+
+       public String getStatus() {
+              return isAvailable ? "Disponible" : "Ocupado";
+       }
 }

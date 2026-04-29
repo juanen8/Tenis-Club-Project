@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Document(collection = "bookings")
 @CompoundIndex( // Índice compuesto para garantizar la unicidad de las reservas por pista, fecha y hora
     name = "uq_booking_court_date_time",// Nombre del índice
-    def = "{'courtId': 1, 'date': 1, 'startTime': 1}",// Campos que forman el índice compuesto (courtId, date, startTime)
+    def = "{'courtName': 1, 'date': 1, 'startTime': 1}",// Campos que forman el índice compuesto (courtName, date, startTime)
     unique = true// Indica que el índice debe ser único, lo que garantiza que no se puedan crear reservas solapadas para la misma pista, fecha y hora
 )
 @Data
