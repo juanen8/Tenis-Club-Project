@@ -1,44 +1,93 @@
 package com.zaitec.tenisclub.application.usecases;
 
-import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.DeleteUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
-import org.springframework.stereotype.Service;
-//import org.springframework.http.HttpStatus; EN UN FUTURO IMPLEMENTAR RESPUESTA DE LA API STATUS(??
-//Añadir en un futuro si el socio tiene reservas, denegar y comprobar
 
-//Servicios  la aplicación para que lo reconozca el Swagger
 @Service
 public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    //Al buscar el usuario en userRepository, ejerce la método DELETE
-    //Constructor de userRepository
-    public DeleteUserUseCaseImpl(UserRepository userRepository) {
+    public DeleteUserUseCaseImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
-    //Creo la estructura
+
     @Override
-    public void deleteUser(String email, String password) {
+    public void deleteUser(String id, String password) {
 
-        //Pide los datos y hace la comprobación de si existe o no el usuario antes de proceder
-        //al método. Si existe prosigue, sino lo marca como no encontrado, y lo mismo con contraseña incorrecta.
-        User user = userRepository.buscarPorEmail(email)
-                .orElseThrow(() -> new DeleteUseCase("Usuario no encontrado"));
-
-        if (!user.getPassword().equals(password)) {
-            throw new DeleteUseCase("Contraseña incorrecta");
+        if (id == null || id.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del usuario es obligatorio");
         }
-        //Por motivos legales (RGPD), el usuario no se elimina físicamente de la base
-        // de datos, sino que sus datos personales se anonimizan. Este proceso se conoce
-        // como "soft delete" o borrado lógico.
 
-        user.setName("Deleted"); //Sobrescribe usuario
-        user.setSurname("Deleted"); //Sobrescribe apellido
-        user.setEmail("deleted_" + email + "@deleted.com"); //Anonimiza correo
-        user.setPhone("000000000");//Sobreescribe número)
-        userRepository.guardar(user); //Guarda el usuario modificado
+        if (password == null || password.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes iniciar sesión para eliminar tu cuenta");
+        }
+
+        String emailAutenticado = authentication.getName();
+
+        User usuarioAutenticado = userRepository.buscarPorEmail(emailAutenticado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Usuario autenticado no encontrado"
+                ));
+
+        if (!usuarioAutenticado.getId().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "No puedes eliminar la cuenta de otro usuario"
+            );
+        }
+
+        User usuarioABorrar = userRepository.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuario no encontrado"
+                ));
+
+        if (!passwordMatches(password, usuarioABorrar.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Contraseña incorrecta"
+            );
+        }
+
+        usuarioABorrar.setName("Deleted");
+        usuarioABorrar.setSurname("Deleted");
+        usuarioABorrar.setEmail("deleted_" + usuarioABorrar.getId() + "@deleted.local");
+        usuarioABorrar.setPhone("000000000");
+        usuarioABorrar.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        usuarioABorrar.setRole("DELETED");
+
+        userRepository.guardar(usuarioABorrar);
+    }
+
+    private boolean passwordMatches(String rawPassword, String storedPassword) {
+        if (storedPassword == null) {
+            return false;
+        }
+
+        if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
+            return passwordEncoder.matches(rawPassword, storedPassword);
+        }
+
+        return storedPassword.equals(rawPassword);
     }
 }

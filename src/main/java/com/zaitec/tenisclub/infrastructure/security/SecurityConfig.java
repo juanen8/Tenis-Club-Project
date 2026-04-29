@@ -5,43 +5,48 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-public class SecurityConfig {// Configuración de seguridad para la aplicación, 
-                             // utilizando Spring Security. Esta clase define las reglas de seguridad para las rutas de la API y 
-                             // agrega el filtro de JWT para validar los tokens en cada solicitud.
-       
-    private final JwtFilter jwtFilter;// Inyectamos el filtro de JWT para que se ejecute en cada solicitud y valide el token
+public class SecurityConfig {
 
-    public SecurityConfig(JwtFilter jwtFilter) {// Constructor para inyectar el filtro de JWT
-        this.jwtFilter = jwtFilter;// Inyectamos el filtro de JWT a través del constructor
+    private final JwtFilter jwtFilter;
+
+    public SecurityConfig(JwtFilter jwtFilter) {
+        this.jwtFilter = jwtFilter;
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {// Configuramos la seguridad HTTP para nuestra aplicación
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable())// Deshabilitamos CSRF ya que estamos usando JWT para la autenticación y no necesitamos protección contra CSRF
-                
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
-                .authorizeHttpRequests(auth -> auth// Configuramos las rutas que no requieren autenticación, como el registro y el login, y permitimos el acceso a Swagger UI sin autenticación 
-                    .requestMatchers(// Permitir el acceso a Swagger UI sin autenticación
-                            "/swagger-ui/**",
-                            "/v3/api-docs/**",
-                            "/swagger-resources/**",
-                            "/webjars/**",
-                            "/api/user/**"
-                    ).permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/auth/booking").hasAnyRole("SOCIO", "ADMIN")
-                    .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
-                    // Permitir el acceso a las rutas de autenticación sin autenticación
-                    .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN")// Cualquier otra ruta requiere autenticación
-                        .anyRequest().authenticated()// Cualquier otra ruta requiere autenticación
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-            
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)// Agregamos nuestro filtro de JWT antes del filtro de autenticación de Spring Security
-                .build();// Construimos la cadena de filtros de seguridad
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger-resources/**",
+                                "/webjars/**"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/user/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/user/api/v1/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/user/socios/**").hasAnyRole("SOCIO", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/auth/booking").hasAnyRole("SOCIO", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
+                        .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN")
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
