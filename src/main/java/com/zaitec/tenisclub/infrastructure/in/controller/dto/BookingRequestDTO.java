@@ -11,9 +11,7 @@ import lombok.Data;
 @Data
 public class BookingRequestDTO {
     private String courtName;//Obligatorio
-    private String userEmail;//Obligatorio
     private LocalDate date;//Obligatorio
     private LocalTime startTime;//Obligatorio
     private LocalTime endTime;//Obligatorio
-    private String status;//Obligatorio
 }
