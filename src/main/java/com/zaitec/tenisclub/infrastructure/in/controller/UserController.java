@@ -26,25 +26,18 @@ public class UserController {
 
     private final RegistrarUserUseCase registrarUserUseCase;
     private final DeleteUserUseCase deleteUserUseCase;
-
-    public UserController(RegistrarUserUseCase registrarUserUseCase,
-                          DeleteUserUseCase deleteUserUseCase) {
-        this.registrarUserUseCase = registrarUserUseCase;
-        this.deleteUserUseCase = deleteUserUseCase; //Se añaden ambos constructores, tanto del POST como DELETE
-    }
-
-    private final RegistrarUserUseCase registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
     private final LoginUserUseCase loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
     private final JwtService jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
    
-
-    public UserController(RegistrarUserUseCase registrarUserUseCase, LoginUserUseCase loginUserUseCase, JwtService jwtService) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor. 
-                                                                                                                                //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
-        this.registrarUserUseCase = registrarUserUseCase;// Inyectamos el caso de uso de registro para poder crear nuevos usuarios en el endpoint de registro
+    public UserController(RegistrarUserUseCase registrarUserUseCase,DeleteUserUseCase deleteUserUseCase,LoginUserUseCase loginUserUseCase, JwtService jwtService) {
+        this.registrarUserUseCase = registrarUserUseCase;
+        this.deleteUserUseCase = deleteUserUseCase; //Se añaden ambos constructores, tanto del POST como DELETE
         this.loginUserUseCase = loginUserUseCase;// Inyectamos el caso de uso de login para poder autenticar a los usuarios en el endpoint de login
         this.jwtService = jwtService;// Inyectamos el servicio de JWT a través del constructor para poder generar tokens en el endpoint de login
     }
 
+
+    
 
 
     //Del user que entiende la BD a user de nuestro dominio
@@ -96,9 +89,13 @@ public class UserController {
         userLogin.getEmail(), 
         token);
       
-      return new ResponseEntity<>(responseDtO,HttpStatus.OK);
-      //obtenemos los campos para hacer el response
-
+        return new ResponseEntity<>(responseDtO, HttpStatus.OK);
   }
+    
+    @DeleteMapping("/auth/delete")
+    public ResponseEntity<Void> deleteUser(@RequestBody LoginRequestDTO request) {
+        deleteUserUseCase.deleteUser(request.getEmail(), request.getPassword());
+        return ResponseEntity.noContent().build();
+    }
     
 }

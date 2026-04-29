@@ -3,7 +3,7 @@ package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import com.zaitec.tenisclub.infrastructure.in.controller.dto.ErrorResponseDTO;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,9 +14,6 @@ import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
-import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -43,6 +40,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
         //Esta tiene que dar error 400, el cual era validación fallida por nombre, contraseña... En este caso es la contraseña
     }
+
     @ExceptionHandler(DeleteUseCase.class)
     public ResponseEntity<ErrorResponseDTO> handleDeleteUseCase(DeleteUseCase ex) {
         ErrorResponseDTO error = new ErrorResponseDTO(
@@ -63,6 +61,7 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
+    
     @ExceptionHandler(LoginJwtExeption.class)// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
     public ResponseEntity<ErrorResponseDTO> handleLoginJwtExeption(LoginJwtExeption ex) {// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
         ErrorResponseDTO error = new ErrorResponseDTO(// Creamos un objeto de error con el mensaje de la excepción y el estado HTTP 401 Unauthorized
@@ -102,4 +101,5 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
+
 }
