@@ -32,7 +32,7 @@ public class SecurityConfig {// Configuración de seguridad para la aplicación,
                             "/v3/api-docs/**",
                             "/swagger-resources/**",
                             "/webjars/**",
-                        "/api/user/**"
+                            "/api/user/**"
                     ).permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/booking").hasAnyRole("SOCIO", "ADMIN")
                     .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()

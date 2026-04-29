@@ -47,7 +47,7 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
             throw new UserBadRequest("El nombre solo puede contener letras");
         }
 
-        if (!user.getSurname().matches ("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+$")) {
+        if (!user.getSurname().matches ("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:\\s[A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
             throw new UserBadRequest("El apellido solo puede contener letras");
         }
 
