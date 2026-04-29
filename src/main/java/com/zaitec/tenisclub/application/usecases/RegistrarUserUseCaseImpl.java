@@ -1,9 +1,9 @@
 package com.zaitec.tenisclub.application.usecases;
 
-import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import org.springframework.stereotype.Service;
 
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
@@ -54,8 +54,10 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
         if (user.getEmail() == null || user.getEmail().isBlank()) {
                 throw new UserBadRequest("El email es obligatorio");
             }
-
-        if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+        
+            //Cambio reciente, no recogia que despues del @hotmail, gmail, etc, se podia poner un punto y mas letras (ejemplo: .com, .es, .net...)
+        if (!user.getEmail().matches(// Expresión regular para validar el formato del email. Asegura que el email tenga un formato válido con un nombre de usuario, un símbolo @, un dominio y una extensión.
+                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.[A-Za-z]{2,}$")) {
                 throw new UserBadRequest("El email no tiene un formato válido");
             }
 
