@@ -1,5 +1,9 @@
 package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 
+import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.ErrorResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -39,6 +43,16 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
         //Esta tiene que dar error 400, el cual era validación fallida por nombre, contraseña... En este caso es la contraseña
     }
+    @ExceptionHandler(DeleteUseCase.class)
+    public ResponseEntity<ErrorResponseDTO> handleDeleteUseCase(DeleteUseCase ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
 
     @ExceptionHandler(LoginUserException.class)
     public ResponseEntity<ErrorResponseDTO> handleLoginUserException(LoginUserException ex) {

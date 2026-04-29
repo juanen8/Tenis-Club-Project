@@ -41,5 +41,10 @@ public class UserMongoAdapter implements UserRepository {
         return mongoRepository.findByEmail(email)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
     }
+    @Override
+    public Optional<User> buscarPorId(String id) {
+        return mongoRepository.findById(id)
+                .map(mapper::toDomain); // convierte de entidad Mongo a dominio
+    }
 }
 
