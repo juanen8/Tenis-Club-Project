@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.model.Court;
-import com.zaitec.tenisclub.dominio.ports.in.AviailabilityCalendarUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.AvailabilityCalendarUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.DeleteCourtUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.RegisterCourtUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateCourtUseCase;
@@ -41,7 +41,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 public class CourtController {
 
         private final RegisterCourtUseCase registerCourtUseCase;// Inyectamos el caso de uso de registro para poder crear nuevas pistas
-        private final AviailabilityCalendarUseCase availabilityCalendarUseCase;// Inyectamos el caso de uso para obtener el calendario de disponibilidad
+        private final AvailabilityCalendarUseCase availabilityCalendarUseCase;// Inyectamos el caso de uso para obtener el calendario de disponibilidad
         private final UpdateCourtUseCase updateCourtUseCase;// Inyectamos el caso de uso para actualizar una pista por su id
         private final DeleteCourtUseCase deleteCourtUseCase;// Inyectamos el caso de uso para eliminar una pista por su id
 
@@ -49,7 +49,7 @@ public class CourtController {
         // Esto nos permite usar la logica de negocio definida en application/usecases.
     public CourtController(
             RegisterCourtUseCase registerCourtUseCase,
-            AviailabilityCalendarUseCase availabilityCalendarUseCase,
+            AvailabilityCalendarUseCase availabilityCalendarUseCase,
             UpdateCourtUseCase updateCourtUseCase,
             DeleteCourtUseCase deleteCourtUseCase
     ) {

@@ -7,7 +7,7 @@ import java.util.Map;
 import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 
 
-public interface AviailabilityCalendarUseCase {
+public interface AvailabilityCalendarUseCase {
        Map<String, List<AvailabilityCalendar>> getAvailabilityCalendar(LocalDate date);
        //List ayuda a organizar la disponibilidad por horas, y el Map asocia cada hora con su disponibilidad correspondiente.
        //Map se usa para asociar cada hora del día con su disponibilidad correspondiente, lo que facilita la consulta de la disponibilidad para cada hora específica.

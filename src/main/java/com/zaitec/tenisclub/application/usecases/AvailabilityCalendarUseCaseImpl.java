@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 
 import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.model.Court;
-import com.zaitec.tenisclub.dominio.ports.in.AviailabilityCalendarUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.AvailabilityCalendarUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 
 
 @Service
-public class AvailabilityCalendarUseCaseImpl implements AviailabilityCalendarUseCase {
+public class AvailabilityCalendarUseCaseImpl implements AvailabilityCalendarUseCase {
    
     private final BookingRepository bookingRepository;
     private final CourtRepository courtRepository;
