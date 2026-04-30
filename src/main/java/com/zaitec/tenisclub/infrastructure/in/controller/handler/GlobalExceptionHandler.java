@@ -1,9 +1,5 @@
 package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 
-import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
-import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,8 +8,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.CourtNotFoundException;
+import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
+import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -101,5 +102,13 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
-
+    @ExceptionHandler(CourtNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCourtNotFoundException(CourtNotFoundException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
 }

@@ -99,16 +99,20 @@ public class CourtController {
     }
 
         // Endpoint protegido: solo ADMIN puede editar pistas.
-    @PutMapping("/{id}")
-    @Operation(summary = "Actualizar pista (solo ADMIN)")
-    @SecurityRequirement(name = "bearerAuth")
-    @ApiResponses(value = {
+    
+        //ACTUALIZAR PISTA
+    @PutMapping("/{id}")// Recibimos el id de la pista a actualizar como path variable.
+    @Operation(summary = "Actualizar pista (solo ADMIN)")// Documentamos el endpoint con Swagger/OpenAPI indicando que requiere autenticación y los posibles códigos de respuesta.
+    @SecurityRequirement(name = "bearerAuth")// Indicamos que este endpoint requiere autenticación con JWT.
+    @ApiResponses(value = {// Documentamos los posibles códigos de respuesta para este endpoint.
             @ApiResponse(responseCode = "200", description = "Pista actualizada"),
             @ApiResponse(responseCode = "401", description = "Token no valido o ausente"),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN puede editar pistas"),
             @ApiResponse(responseCode = "404", description = "Pista no encontrada")
     })
+    // Recibimos el id de la pista a actualizar como path variable y los datos actualizados en el body de la solicitud.
     public ResponseEntity<CourtResponseDTO> updateCourt(@PathVariable String id, @RequestBody CourtRequestDTO request) {
+        
         // DTO de entrada -> modelo de dominio.
         Court courtToUpdate = new Court(id, request.getName(), request.getType(), request.getCourtNumber());
         Court updated = updateCourtUseCase.updateCourt(id, courtToUpdate);
@@ -125,15 +129,18 @@ public class CourtController {
     }
 
     // Endpoint protegido: solo ADMIN puede borrar pistas.
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Eliminar pista (solo ADMIN)")
-    @SecurityRequirement(name = "bearerAuth")
-    @ApiResponses(value = {
+
+    //BORRAR PISTA
+    @DeleteMapping("/{id}")// Recibimos el id de la pista a eliminar como path variable.
+    @Operation(summary = "Eliminar pista (solo ADMIN)")// Documentamos el endpoint con Swagger/OpenAPI indicando que requiere autenticación y los posibles códigos de respuesta.
+    @SecurityRequirement(name = "bearerAuth")// Indicamos que este endpoint requiere autenticación con JWT.
+    @ApiResponses(value = {// Documentamos los posibles códigos de respuesta para este endpoint.
             @ApiResponse(responseCode = "204", description = "Pista eliminada"),
             @ApiResponse(responseCode = "401", description = "Token no valido o ausente"),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN puede borrar pistas"),
             @ApiResponse(responseCode = "404", description = "Pista no encontrada")
     })
+    // Recibimos el id de la pista a eliminar como path variable.
     public ResponseEntity<Void> deleteCourt(@PathVariable String id) {
                 // Ejecutamos la eliminacion por id y devolvemos 204 No Content.
         deleteCourtUseCase.deleteCourt(id);

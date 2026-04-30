@@ -29,7 +29,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .exceptionHandling(exception -> exception
-                        .accessDeniedHandler((request, response, ex) ->
+                    // Configuramos un manejador de acceso denegado personalizado para endpoints protegidos.
+                        .accessDeniedHandler((request, response, ex) ->// Si el usuario autenticado no tiene el rol requerido, respondemos con 403 Forbidden.
                                 response.sendError(HttpServletResponse.SC_FORBIDDEN,
                                         "Acceso denegado: se requiere rol ADMIN"))
                 )
@@ -40,14 +41,27 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
+                        
+                        // Permitimos el login sin autenticación previa para obtener el JWT.
                         .requestMatchers(HttpMethod.POST, "/api/user/auth/login").permitAll()
+                        
+                        // Permitimos el registro de usuarios sin autenticación previa.
                         .requestMatchers(HttpMethod.POST, "/api/user/api/v1/auth/register").permitAll()
+                        
+                        // Solo los usuarios con rol SOCIO o ADMIN pueden eliminar su propia cuenta.
                         .requestMatchers(HttpMethod.DELETE, "/api/user/socios/**").hasAnyRole("SOCIO", "ADMIN")
+                        
+                        // Solo los usuarios con rol SOCIO o ADMIN pueden realizar reservas.
                         .requestMatchers(HttpMethod.POST, "/api/auth/booking").hasAnyRole("SOCIO", "ADMIN")
+                        
+                        // El endpoint de consulta de disponibilidad es público para facilitar la consulta sin necesidad de autenticación.
                         .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
+                        
+                        // Solo los usuarios con rol ADMIN pueden crear, actualizar o eliminar pistas.
                         .requestMatchers(HttpMethod.POST, "/api/pistas/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")//Put se usa para actualizar recursos completos, en este caso una pista completa.
                         .requestMatchers(HttpMethod.DELETE, "/api/pistas/**").hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
