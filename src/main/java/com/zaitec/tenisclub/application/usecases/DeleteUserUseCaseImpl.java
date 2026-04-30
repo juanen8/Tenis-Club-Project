@@ -16,8 +16,8 @@ import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
 @Service
 public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;// Repositorio para localizar y guardar usuario anonimizado
+    private final PasswordEncoder passwordEncoder;// Encoder para comparar/reescribir contraseña
 
     public DeleteUserUseCaseImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -27,6 +27,7 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
     @Override
     public void deleteUser(String id, String password) {
 
+        // Validación de datos de entrada
         if (id == null || id.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del usuario es obligatorio");
         }
@@ -35,6 +36,7 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
         }
 
+        // Obtenemos el usuario autenticado del contexto de seguridad
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
@@ -43,12 +45,14 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
 
         String emailAutenticado = authentication.getName();
 
+        // Confirmamos que el usuario autenticado existe en sistema
         User usuarioAutenticado = userRepository.buscarPorEmail(emailAutenticado)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Usuario autenticado no encontrado"
                 ));
 
+        // Solo permitimos eliminar la propia cuenta
         if (!usuarioAutenticado.getId().equals(id)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -56,6 +60,7 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
             );
         }
 
+        // Recuperamos el usuario a eliminar y validamos contraseña
         User usuarioABorrar = userRepository.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -69,6 +74,7 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
             );
         }
 
+        // Anonimizamos datos para conservar trazabilidad sin información personal
         usuarioABorrar.setName("Deleted");
         usuarioABorrar.setSurname("Deleted");
         usuarioABorrar.setEmail("deleted_" + usuarioABorrar.getId() + "@deleted.local");
@@ -79,6 +85,7 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
         userRepository.guardar(usuarioABorrar);
     }
 
+    // Soporta contraseñas hasheadas BCrypt y texto plano legado.
     private boolean passwordMatches(String rawPassword, String storedPassword) {
         if (storedPassword == null) {
             return false;

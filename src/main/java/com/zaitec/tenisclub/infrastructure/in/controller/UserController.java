@@ -20,14 +20,15 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.dto.LoginResponseDTO;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.UserResponseDTO;
 import com.zaitec.tenisclub.infrastructure.security.JwtService;
 
+// Controlador REST para operaciones de usuario (registro, login y baja lógica).
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
 
-    private final RegistrarUserUseCase registrarUserUseCase;
-    private final DeleteUserUseCase deleteUserUseCase;
-    private final LoginUserUseCase loginUserUseCase;
-    private final JwtService jwtService;
+        private final RegistrarUserUseCase registrarUserUseCase;// Caso de uso de alta
+        private final DeleteUserUseCase deleteUserUseCase;// Caso de uso de baja lógica
+        private final LoginUserUseCase loginUserUseCase;// Caso de uso de autenticación
+        private final JwtService jwtService;// Servicio de emisión de JWT
 
     public UserController(
             RegistrarUserUseCase registrarUserUseCase,
@@ -41,6 +42,7 @@ public class UserController {
         this.jwtService = jwtService;
     }
 
+        // Endpoint público para registrar usuarios.
     @PostMapping("/api/v1/auth/register")
     public ResponseEntity<UserResponseDTO> crearUser(@RequestBody UserRequestDTO request) {
 
@@ -68,6 +70,7 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+        // Endpoint público de login que devuelve token JWT.
     @PostMapping("/auth/login")
     public ResponseEntity<LoginResponseDTO> loginUser(@RequestBody LoginRequestDTO request) {
 
@@ -88,6 +91,7 @@ public class UserController {
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
 
+        // Endpoint protegido para borrar cuenta propia.
     @DeleteMapping("/socios/{id}")
     public ResponseEntity<Void> deleteUser(
             @PathVariable String id,

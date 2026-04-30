@@ -50,4 +50,17 @@ public class CourtMongoAdapter implements CourtRepository {
                 .map(mapper::toDomain)
                 .toList();
     }
+
+    @Override
+    public Optional<Court> findById(String id) {
+        // Buscamos por id en Mongo y convertimos a dominio si existe
+        return mongoRepository.findById(id)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public void eliminar(String id) {
+        // Eliminamos directamente por id en Mongo
+        mongoRepository.deleteById(id);
+    }
 }

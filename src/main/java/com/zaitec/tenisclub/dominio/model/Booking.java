@@ -1,12 +1,14 @@
 package com.zaitec.tenisclub.dominio.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+
+// Modelo de dominio que representa una reserva de pista.
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

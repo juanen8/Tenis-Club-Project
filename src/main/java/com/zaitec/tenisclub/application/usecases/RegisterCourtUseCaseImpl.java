@@ -12,7 +12,7 @@ import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 @Service
 public class RegisterCourtUseCaseImpl implements RegisterCourtUseCase {
 
-    private final CourtRepository courtRepository;
+    private final CourtRepository courtRepository;// Repositorio para persistir y validar pistas
 
 
     public RegisterCourtUseCaseImpl(CourtRepository courtRepository) {
@@ -21,7 +21,7 @@ public class RegisterCourtUseCaseImpl implements RegisterCourtUseCase {
 
     @Override
     public Court registerCourt(Court court) {
-        
+        // Validaciones de entrada
         if (court.getName() == null || court.getName().isEmpty() || !court.getName().matches("^[a-zA-Z0-9 ]+$")) {
             throw new IllegalArgumentException("El nombre del court es obligatorio y tiene que ser un texto ");
         }
@@ -37,6 +37,8 @@ public class RegisterCourtUseCaseImpl implements RegisterCourtUseCase {
         if (courtRepository.buscarPorNombre(court.getName()).isPresent()) {
             throw new CourtAlreadyExistsException("Ya existe un court con el nombre: " + court.getName());
         }
+
+        // Persistimos la pista una vez superadas las validaciones
         return courtRepository.guardar(court);
     }
 }

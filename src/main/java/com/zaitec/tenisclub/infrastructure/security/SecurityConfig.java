@@ -10,6 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 @Configuration
 public class SecurityConfig {
 
@@ -26,6 +28,11 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                                        "Acceso denegado: se requiere rol ADMIN"))
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/swagger-ui/**",
@@ -38,7 +45,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/user/socios/**").hasAnyRole("SOCIO", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/auth/booking").hasAnyRole("SOCIO", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/pistas/disponibilidad").permitAll()
-                        .requestMatchers("/api/pistas/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/pistas/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/pistas/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
