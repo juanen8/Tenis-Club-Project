@@ -1,5 +1,10 @@
-package com.zaitec.tenisclub.application.usecases;
+/*  IMPORTANTE: El horario está fijado dentro de la franja que nos han propuesto (8:00-22:00),
+    así evitamos que se puedan hacer reservas fuera de ese horario. En caso de que se
+    quiera cambiar esa franja horaria,
 
+ */
+
+package com.zaitec.tenisclub.application.usecases;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -11,7 +16,6 @@ import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
-
 
 @Service
 public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
@@ -27,13 +31,26 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
     }
 
     @Override
-    public Booking createBooking(Booking booking) {// El método createBooking es el encargado de manejar la lógica de negocio para crear una nueva reserva. Recibe un objeto Booking del dominio, realiza varias validaciones para asegurarse de que los datos son correctos y que la reserva no se solapa con otras reservas existentes, y finalmente guarda la reserva en la base de datos utilizando el repositorio de reservas. Si alguna de las validaciones falla, se lanzan excepciones personalizadas para indicar el error específico.
-        return execute(booking);// El método execute es el que contiene toda la lógica de negocio para crear una reserva, y se llama desde el método createBooking. Esto permite separar la lógica de negocio del método de la interfaz, y también facilita la reutilización de la lógica en otros casos de uso si es necesario.
-    }
+    public Booking createBooking(Booking booking) {
+        /* El método createBooking es el encargado de manejar la lógica de negocio
+         para crear una nueva reserva. Recibe un objeto Booking del dominio,
+         realiza varias validaciones para asegurarse de que los datos son correctos
+         y que la reserva no se solapa con otras reservas existentes, y finalmente
+         guarda la reserva en la base de datos utilizando el repositorio de reservas.
+         Si alguna de las validaciones falla, se lanzan excepciones personalizadas
+         para indicar el error específico.*/
 
+        return execute(booking);
+
+        /* El método execute es el que contiene toda la lógica de negocio para crear
+         una reserva, y se llama desde el método createBooking. Esto permite separar
+         la lógica de negocio del método de la interfaz, y también facilita la
+         reutilización de la lógica en otros casos de uso si es necesario.*/
+    }
     @Override
     public Booking execute(Booking booking) {
 
+        // VALIDACIÓN CAMPOS OBLIGATORIOS
         if (booking.getCourtName() == null || booking.getCourtName().isBlank()
                 || booking.getDate() == null
                 || booking.getStartTime() == null
@@ -41,16 +58,48 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new BookingBadRequestException("Faltan datos obligatorios para crear la reserva");
         }
 
+        // VALIDACIÓN FRANJAS EN PUNTO
+        if (booking.getStartTime().getMinute() != 0 || booking.getEndTime().getMinute() != 0) {
+            throw new BookingBadRequestException("Solo se permiten franjas en punto (ejemplo: 12:00-13:00)");
+        }
+
+        // VALIDACIÓN DURACIÓN EXACTA
         long minutos = java.time.Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
 
         if (minutos != 60) {
             throw new BookingBadRequestException("Las reservas deben ser de intervalos exactos de 1 hora");
         }
 
-        if (booking.getStartTime().getMinute() != 0 || booking.getEndTime().getMinute() != 0) {
-            throw new BookingBadRequestException("Solo se permiten franjas en punto (ejemplo: 12:00-13:00)");
+        java.time.LocalTime openingTime = java.time.LocalTime.of(8, 0);
+        java.time.LocalTime closingTime = java.time.LocalTime.of(22, 0);
+
+        java.time.LocalTime start = booking.getStartTime();
+        java.time.LocalTime end = booking.getEndTime();
+
+        // Validar que la hora de fin sea posterior a la de inicio
+        if (!end.isAfter(start)) {
+            throw new BookingBadRequestException("La hora de fin debe ser posterior a la de inicio");
         }
 
+        // DETECTAR SI EL HORARIO PASA LA MEDIANOCHE
+        boolean overnightSchedule = closingTime.isBefore(openingTime);
+
+        if (!overnightSchedule) {
+            // HORARIO NORMAL
+            if (start.isBefore(openingTime) || end.isAfter(closingTime)) {
+                throw new BookingBadRequestException("Reserva fuera del horario permitido");
+            }
+        } else {
+            // HORARIO FUERA DE TIEMPO
+            boolean startValid = !start.isBefore(openingTime) || !start.isAfter(closingTime);
+            boolean endValid = !end.isBefore(openingTime) || !end.isAfter(closingTime);
+
+            if (!(startValid && endValid)) {
+                throw new BookingBadRequestException("Reserva fuera del horario permitido");
+            }
+        }
+
+        // OBTENER USUARIO LOGUEADO
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
         if (emailLogueado == null || emailLogueado.isBlank() || "anonymousUser".equals(emailLogueado)) {
             throw new BookingBadRequestException("No se pudo identificar al usuario autenticado");
@@ -59,25 +108,29 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
         booking.setUserEmail(emailLogueado);
         booking.setStatus("Ocupado");
 
+        // VALIDAR USUARIO EXISTE
         if (userRepository.buscarPorEmail(emailLogueado).isEmpty()) {
             throw new BookingBadRequestException("El usuario autenticado no existe en la base de datos activa");
         }
 
+        // VALIDAR PISTA EXISTE
         if (courtRepository.buscarPorNombre(booking.getCourtName()).isEmpty()) {
             throw new BookingBadRequestException("La pista seleccionada no existe");
         }
 
+        // VALIDAR SOLAPAMIENTO
         boolean estaOcupada = bookingRepository.isCourtOccupied(
-            booking.getCourtName(), 
-            booking.getDate(),
-            booking.getStartTime(), 
-            booking.getEndTime()
+                booking.getCourtName(),
+                booking.getDate(),
+                booking.getStartTime(),
+                booking.getEndTime()
         );
 
         if (estaOcupada) {
             throw new BookingConflictException("La pista ya está reservada en ese horario");
         }
 
+        // GUARDAR RESERVA
         return bookingRepository.guardar(booking);
     }
 }
