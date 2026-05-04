@@ -9,6 +9,9 @@ package com.zaitec.tenisclub.application.usecases;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalTime;
+
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.model.Booking;
@@ -64,17 +67,17 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
         }
 
         // VALIDACIÓN DURACIÓN EXACTA
-        long minutos = java.time.Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
+        long minutos = Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
 
         if (minutos != 60) {
             throw new BookingBadRequestException("Las reservas deben ser de intervalos exactos de 1 hora");
         }
 
-        java.time.LocalTime openingTime = java.time.LocalTime.of(8, 0);
-        java.time.LocalTime closingTime = java.time.LocalTime.of(22, 0);
+        LocalTime openingTime = LocalTime.of(8, 0);
+        LocalTime closingTime = LocalTime.of(22, 0);
 
-        java.time.LocalTime start = booking.getStartTime();
-        java.time.LocalTime end = booking.getEndTime();
+        LocalTime start = booking.getStartTime();
+        LocalTime end = booking.getEndTime();
 
         // Validar que la hora de fin sea posterior a la de inicio
         if (!end.isAfter(start)) {
