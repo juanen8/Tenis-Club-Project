@@ -1,7 +1,5 @@
 package com.zaitec.tenisclub.application.usecases;
 
-import java.util.UUID;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

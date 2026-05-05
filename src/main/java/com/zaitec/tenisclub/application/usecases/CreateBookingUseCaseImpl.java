@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
@@ -100,6 +101,16 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             if (!(startValid && endValid)) {
                 throw new BookingBadRequestException("Reserva fuera del horario permitido");
             }
+        }
+
+        //VALIDAR QUE LA FECHA NO SEA PASADA
+        LocalDateTime fechaHoraReserva = LocalDateTime.of(
+                booking.getDate(),
+                booking.getStartTime()
+        );
+
+        if (fechaHoraReserva.isBefore(LocalDateTime.now())) {
+            throw new BookingBadRequestException("No se pueden crear reservas para fechas pasadas");
         }
 
         // OBTENER USUARIO LOGUEADO
