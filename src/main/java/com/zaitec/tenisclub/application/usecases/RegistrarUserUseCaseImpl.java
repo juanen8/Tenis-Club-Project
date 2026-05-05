@@ -1,9 +1,9 @@
 package com.zaitec.tenisclub.application.usecases;
 
-import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import org.springframework.stereotype.Service;
 
+import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
@@ -50,17 +50,18 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
         if (user.getEmail() == null || user.getEmail().isBlank()) {
                 throw new UserBadRequest("El email es obligatorio");
             }
-
-        if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-                throw new UserBadRequest("El email no tiene un formato válido");
+        
+        if (!user.getEmail().matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$")) {// Expresión regular para validar el formato del email, guarda cualquier combinación de letras, números y caracteres especiales antes del @, seguido de un dominio con letras y números, y una extensión de 2 a 6 letras.
+                 throw new UserBadRequest("El email no tiene un formato válido");
             }
+            
 
         if (user.getPassword() == null || user.getPassword().isBlank()) {
                 throw new UserBadRequest("La contraseña es obligatoria");
             }
             
-        if (!user.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,20}$")) {
-                throw new UserBadRequest("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números");
+        if (!user.getPassword().matches("^(?=.*[A-Z-a-z])(?=.*\\d)(?=.*[@$!%*?&._\\-]).{8,20}$")) {
+                throw new UserBadRequest("La contraseña debe tener entre 8 y 20 caracteres e incluir al menos una letra, un número y un carácter especial");
             }
 
         if (user.getPhone() == null || user.getPhone().isBlank()) {
