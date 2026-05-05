@@ -42,8 +42,8 @@ public class CourtController {
 
         private final RegisterCourtUseCase registerCourtUseCase;// Inyectamos el caso de uso de registro para poder crear nuevas pistas
         private final AvailabilityCalendarUseCase availabilityCalendarUseCase;// Inyectamos el caso de uso para obtener el calendario de disponibilidad
-        private final UpdateCourtUseCase updateCourtUseCase;// Inyectamos el caso de uso para actualizar una pista por su id
-        private final DeleteCourtUseCase deleteCourtUseCase;// Inyectamos el caso de uso para eliminar una pista por su id
+        private final UpdateCourtUseCase updateCourtUseCase;// Inyectamos el caso de uso para actualizar una pista por su nombre
+        private final DeleteCourtUseCase deleteCourtUseCase;// Inyectamos el caso de uso para eliminar una pista por su nombre
 
         // Constructor para inyectar los casos de uso a traves del constructor.
         // Esto nos permite usar la logica de negocio definida en application/usecases.
@@ -101,7 +101,7 @@ public class CourtController {
         // Endpoint protegido: solo ADMIN puede editar pistas.
     
         //ACTUALIZAR PISTA
-    @PutMapping("/{id}")// Recibimos el id de la pista a actualizar como path variable.
+    @PutMapping("/{name}")// Recibimos el nombre de la pista a actualizar como path variable.
     @Operation(summary = "Actualizar pista (solo ADMIN)")// Documentamos el endpoint con Swagger/OpenAPI indicando que requiere autenticación y los posibles códigos de respuesta.
     @SecurityRequirement(name = "bearerAuth")// Indicamos que este endpoint requiere autenticación con JWT.
     @ApiResponses(value = {// Documentamos los posibles códigos de respuesta para este endpoint.
@@ -110,12 +110,12 @@ public class CourtController {
             @ApiResponse(responseCode = "403", description = "Solo ADMIN puede editar pistas"),
             @ApiResponse(responseCode = "404", description = "Pista no encontrada")
     })
-    // Recibimos el id de la pista a actualizar como path variable y los datos actualizados en el body de la solicitud.
-    public ResponseEntity<CourtResponseDTO> updateCourt(@PathVariable String id, @RequestBody CourtRequestDTO request) {
+    // Recibimos el nombre de la pista a actualizar como path variable y los datos actualizados en el body de la solicitud.
+    public ResponseEntity<CourtResponseDTO> updateCourt(@PathVariable String name, @RequestBody CourtRequestDTO request) {
         
         // DTO de entrada -> modelo de dominio.
-        Court courtToUpdate = new Court(id, request.getName(), request.getType(), request.getCourtNumber());
-        Court updated = updateCourtUseCase.updateCourt(id, courtToUpdate);
+        Court courtToUpdate = new Court(null, request.getName(), request.getType(), request.getCourtNumber());
+        Court updated = updateCourtUseCase.updateCourt(name, courtToUpdate);
 
         // Modelo de dominio -> DTO de salida.
         CourtResponseDTO response = new CourtResponseDTO(
@@ -131,7 +131,7 @@ public class CourtController {
     // Endpoint protegido: solo ADMIN puede borrar pistas.
 
     //BORRAR PISTA
-    @DeleteMapping("/{id}")// Recibimos el id de la pista a eliminar como path variable.
+    @DeleteMapping("/{name}")// Recibimos el nombre de la pista a eliminar como path variable.
     @Operation(summary = "Eliminar pista (solo ADMIN)")// Documentamos el endpoint con Swagger/OpenAPI indicando que requiere autenticación y los posibles códigos de respuesta.
     @SecurityRequirement(name = "bearerAuth")// Indicamos que este endpoint requiere autenticación con JWT.
     @ApiResponses(value = {// Documentamos los posibles códigos de respuesta para este endpoint.
@@ -140,10 +140,10 @@ public class CourtController {
             @ApiResponse(responseCode = "403", description = "Solo ADMIN puede borrar pistas"),
             @ApiResponse(responseCode = "404", description = "Pista no encontrada")
     })
-    // Recibimos el id de la pista a eliminar como path variable.
-    public ResponseEntity<Void> deleteCourt(@PathVariable String id) {
-                // Ejecutamos la eliminacion por id y devolvemos 204 No Content.
-        deleteCourtUseCase.deleteCourt(id);
+    // Recibimos el nombre de la pista a eliminar como path variable.
+    public ResponseEntity<Void> deleteCourt(@PathVariable String name) {
+                // Ejecutamos la eliminacion por nombre y devolvemos 204 No Content.
+        deleteCourtUseCase.deleteCourt(name);
         return ResponseEntity.noContent().build();
     }
 }

@@ -17,16 +17,17 @@ public class DeleteCourtUseCaseImpl implements DeleteCourtUseCase {
     }
 
     @Override
-    public void deleteCourt(String id) {
-        // Validamos primero que la pista exista para evitar eliminar ids inexistentes
-        findCourtById(id);
-        courtRepository.eliminar(id);
+    public void deleteCourt(String name) {
+        // Validamos primero que la pista exista para evitar eliminar nombres inexistentes
+        findCourtByName(name);
+        courtRepository.eliminar(name);
     }
 
     @Override
-    public Court findCourtById(String id) {
+    public Court findCourtByName(String name) {
         // Si no existe la pista, devolvemos 404 via CourtNotFoundException
-        return courtRepository.findById(id)
-                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con id: " + id));
+        return courtRepository.buscarPorNombre(name)
+                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con nombre: " + name));
     }
+    
 }

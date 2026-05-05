@@ -12,4 +12,5 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.CourtD
 
 public interface CourtMongoRepository extends MongoRepository<CourtDocument, String> {
     Optional<CourtDocument> findByName(String name);
+    void deleteByName(String name);
 }

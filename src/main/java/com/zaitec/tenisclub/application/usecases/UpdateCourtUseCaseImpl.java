@@ -17,9 +17,9 @@ public class UpdateCourtUseCaseImpl implements UpdateCourtUseCase {
     }
 
     @Override
-    public Court updateCourt(String id, Court court) {
+    public Court updateCourt(String name, Court court) {
         // 1. Validamos que la pista exista
-        Court existingCourt = findCourtById(id);
+        Court existingCourt = findCourtByName(name);
         // 2. Actualizamos los campos editables
         existingCourt.setName(court.getName());
         existingCourt.setType(court.getType());
@@ -29,9 +29,9 @@ public class UpdateCourtUseCaseImpl implements UpdateCourtUseCase {
     }
 
     @Override
-    public Court findCourtById(String id) {
+    public Court findCourtByName(String name) {
         // Si no existe la pista, devolvemos 404 via CourtNotFoundException
-        return courtRepository.findById(id)
-                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con id: " + id));
+        return courtRepository.buscarPorNombre(name)
+                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con nombre: " + name));
     }
 }
