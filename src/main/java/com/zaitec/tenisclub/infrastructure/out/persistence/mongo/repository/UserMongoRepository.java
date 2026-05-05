@@ -14,4 +14,5 @@ public interface UserMongoRepository extends MongoRepository<UserDocument, Strin
     Optional<UserDocument> findByEmail(String email);
     boolean existsByEmail(String email);
     //Interfaz para ver si coinciden email y password
+    void deleteById(String id);
 }

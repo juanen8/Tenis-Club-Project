@@ -73,16 +73,9 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
                     "Contraseña incorrecta"
             );
         }
-
-        // Anonimizamos datos para conservar trazabilidad sin información personal
-        usuarioABorrar.setName("Deleted");
-        usuarioABorrar.setSurname("Deleted");
-        usuarioABorrar.setEmail("deleted_" + usuarioABorrar.getId() + "@deleted.local");
-        usuarioABorrar.setPhone("000000000");
-        usuarioABorrar.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-        usuarioABorrar.setRole("DELETED");
-
-        userRepository.guardar(usuarioABorrar);
+        
+        //Eliminamos el usuario de forma segura: borramos datos personales
+        userRepository.eliminarPorId(usuarioABorrar.getId());
     }
 
     // Soporta contraseñas hasheadas BCrypt y texto plano legado.

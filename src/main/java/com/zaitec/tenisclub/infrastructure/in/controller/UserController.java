@@ -92,11 +92,11 @@ public class UserController {
     }
 
         // Endpoint protegido para borrar cuenta propia.
-    @DeleteMapping("/socios/{id}")
-    public ResponseEntity<Void> deleteUser(
-            @PathVariable String id,
-            @RequestBody DeleteUserRequestDTO request
-    ) {
+        @DeleteMapping("/socios/{id}")
+        public ResponseEntity<Void> deleteUser(
+                @PathVariable String id,
+                @RequestBody DeleteUserRequestDTO request
+        ) {
         deleteUserUseCase.deleteUser(id, request.getPassword());
         return ResponseEntity.noContent().build();
     }
