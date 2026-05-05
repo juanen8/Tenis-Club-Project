@@ -3,6 +3,7 @@ package com.zaitec.tenisclub.dominio.ports.out;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
+import java.util.List;
 
 import com.zaitec.tenisclub.dominio.model.Booking;
 
@@ -13,6 +14,8 @@ public interface BookingRepository {
     Booking guardar(Booking booking);
     // Busca reservas por email de usuario.
     Optional<Booking> buscarPorUserEmail(String userEmail);
+    // Obtener TODAS las reservas de un usuario. Es importante hacer 2, el optional devuelve 0:1, mientras que la lista nos devuelve todos los resultados.
+    List<Booking> findAllByUserEmail(String userEmail);
     // Busca reservas por nombre de pista.
     Optional<Booking> buscarPorCourtName(String courtName);
     // Busca por fecha y hora de inicio.

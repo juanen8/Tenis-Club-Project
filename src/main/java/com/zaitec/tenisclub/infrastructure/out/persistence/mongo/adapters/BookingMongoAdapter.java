@@ -19,9 +19,9 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.Book
 
 //aqui se implementa la interfaz del infrastructure/mongo/ de dominio usando el repositorio de mongo/repository/BookingMongoRepository
 // y el mapper para convertir entre el dominio y el documento de mongo
-//desde mongo/repository/BookingMongoRepository se obtiene el documento de mongo y
+//desde mongo/repository/UserMongoRepository se obtiene el documento de mongo y
 // se convierte a dominio usando el mapper, y desde el dominio se convierte a
-// mongo/document/Bookingdocument para guardarlo en mongo.
+// mongo/document/Userdocument para guardarlo en mongo.
 
 @Component
 public class BookingMongoAdapter implements BookingRepository {
@@ -55,11 +55,22 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorUserEmail(String userEmail) {
-        return mongoRepository.findByUserEmail(userEmail)
-                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+        return mongoRepository.findAllByUserEmail(userEmail)
+                .stream()
+                .findFirst()
+                .map(mapper::toDomain);
     }
 
-    @Override   
+    // Obtener las reservas de usuario
+    @Override
+    public List<Booking> findAllByUserEmail(String userEmail) {
+        return mongoRepository.findAllByUserEmail(userEmail)
+                .stream()
+                .map(mapper::toDomain)                    // Documento -> Dominio
+                .toList();
+    }
+
+    @Override
     public Optional<Booking> buscarPorCourtName(String courtName) {
         return mongoRepository.findByCourtName(courtName)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
