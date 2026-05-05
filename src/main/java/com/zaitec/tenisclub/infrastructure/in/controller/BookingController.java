@@ -70,7 +70,7 @@ public class BookingController {
     }
 
     // Endpoint para obtener las reservas del usuario logueado
-    @GetMapping("/reservas/mias")
+    @GetMapping("/getBooking")
     public ResponseEntity<List<BookingResponseDTO>> getMyBookings() {
 
         List<Booking> bookings = getBookingUseCase.getMyBooking();
