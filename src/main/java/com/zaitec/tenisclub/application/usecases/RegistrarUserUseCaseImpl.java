@@ -56,17 +56,16 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
             }
         
             //Cambio reciente, no recogia que despues del @hotmail, gmail, etc, se podia poner un punto y mas letras (ejemplo: .com, .es, .net...)
-        if (!user.getEmail().matches(// Expresión regular para validar el formato del email. Asegura que el email tenga un formato válido con un nombre de usuario, un símbolo @, un dominio y una extensión.
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.[A-Za-z]{2,}$")) {
-                throw new UserBadRequest("El email no tiene un formato válido");
+        if (!user.getEmail().matches("^[a-zA-Z0-9.%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$")) {// Expresión regular para validar el formato del email, guarda cualquier combinación de letras, números y caracteres especiales antes del @, seguido de un dominio con letras y números, y una extensión de 2 a 6 letras.
+                 throw new UserBadRequest("El email no tiene un formato válido");
             }
 
         if (user.getPassword() == null || user.getPassword().isBlank()) {
                 throw new UserBadRequest("La contraseña es obligatoria");
             }
             
-        if (!user.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,20}$")) {
-                throw new UserBadRequest("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números");
+       if  (!user.getPassword().matches("^(?=.*[A-ZZa-z])(?=.*\\d)(?=.*[@$!%?&.\\-]).{8,20}$")) {
+                throw new UserBadRequest("La contraseña debe tener entre 8 y 20 caracteres e incluir al menos una letra, un número y un carácter especial");
             }
 
         if (user.getPhone() == null || user.getPhone().isBlank()) {
