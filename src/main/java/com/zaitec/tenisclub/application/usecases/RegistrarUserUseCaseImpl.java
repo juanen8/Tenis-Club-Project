@@ -1,5 +1,6 @@
 package com.zaitec.tenisclub.application.usecases;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
@@ -7,7 +8,6 @@ import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.RegistrarUserUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 //Paso 4 - Implementacion del caso de uso
 //El service dice a Spring que cree un objeto de esta clase al arrancar la aplicacíon
@@ -60,17 +60,16 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
             }
         
             //Cambio reciente, no recogia que despues del @hotmail, gmail, etc, se podia poner un punto y mas letras (ejemplo: .com, .es, .net...)
-        if (!user.getEmail().matches(// Expresión regular para validar el formato del email. Asegura que el email tenga un formato válido con un nombre de usuario, un símbolo @, un dominio y una extensión.
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.[A-Za-z]{2,}$")) {
-                throw new UserBadRequest("El email no tiene un formato válido");
+        if (!user.getEmail().matches("^[a-zA-Z0-9.%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$")) {//El email debe de seguir el formato de letras, numeros, puntos, guiones, etc, seguido de una @, seguido de letras y numeros, seguido de un punto y entre 2 y 6 letras (ejemplo: .com, .es...)
+                 throw new UserBadRequest("El email no tiene un formato válido");
             }
 
         if (user.getPassword() == null || user.getPassword().isBlank()) {
                 throw new UserBadRequest("La contraseña es obligatoria");
             }
-            
-        if (!user.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,20}$")) {
-                throw new UserBadRequest("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números");
+            //La contraseña debe tener entre 8 y 20 caracteres e incluir al menos una letra, un número y un carácter especial (@$!%*?&.-)//Modificado 
+        if (!user.getPassword().matches("^(?=.*[A-ZZa-z])(?=.*\\d)(?=.*[@$!%*?&.\\-]).{8,20}$")) {
+                throw new UserBadRequest("La contraseña debe tener entre 8 y 20 caracteres e incluir al menos una letra, un número y un carácter especial");
             }
 
         if (user.getPhone() == null || user.getPhone().isBlank()) {
@@ -89,7 +88,8 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
 
         // Encriptamos la contraseña antes de guardar
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        //Asignar rol por defecto
+        
+        //Asignar rol por defecto forzando a que el rol sea "Socio" para todos los usuarios que se registren, independientemente de lo que envíe el cliente en la petición
         user.setRole("Socio");
         return userRepository.guardar(user);
 

@@ -82,6 +82,7 @@ public class UserController {
         String token = jwtService.generateToken(userLogin.getEmail(), userLogin.getRole());
 
         LoginResponseDTO responseDTO = new LoginResponseDTO(
+                userLogin.getId(),
                 userLogin.getName(),
                 userLogin.getSurname(),
                 userLogin.getEmail(),

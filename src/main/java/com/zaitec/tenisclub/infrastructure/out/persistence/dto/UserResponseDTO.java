@@ -8,7 +8,8 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class UserResponseDTO {
-    private String id;
+
+    private String id;// para que el usuario al borrar su cuenta, pueda identificar su cuenta con el id y eliminarla
     private String name;//Obligatorio
     private String surname;
     private String email;//Obligatorio y que no se repita el mismo email en la base de datos
