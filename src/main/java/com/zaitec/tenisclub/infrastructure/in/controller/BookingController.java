@@ -16,6 +16,7 @@ import com.zaitec.tenisclub.dominio.ports.in.GetBookingUseCase;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.BookingRequestDTO;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.BookingResponseDTO;
 
+import io.swagger.v3.oas.annotations.Operation;
 
 //Paso 10. Controlador REST
 //El controlador REST es la capa que expone nuestra API al mundo exterior. Es el punto
@@ -37,6 +38,7 @@ public class BookingController {
 
 
     //Del Booking que entiende la BD a Booking de nuestro dominio
+    @Operation(summary = "Crear una reserva de pista")
     @PostMapping("/booking")// Endpoint para crear una nueva reserva. Recibe un DTO de solicitud con los datos necesarios para crear la reserva, y devuelve un DTO de respuesta con los datos de la reserva creada.
     public ResponseEntity<BookingResponseDTO> crearBooking(@RequestBody BookingRequestDTO request) {
 
@@ -70,6 +72,7 @@ public class BookingController {
     }
 
     // Endpoint para obtener las reservas del usuario logueado
+    @Operation(summary = "Obtener reservas del usuario autenticado")
     @GetMapping("/getBooking")
     public ResponseEntity<List<BookingResponseDTO>> getMyBookings() {
 
