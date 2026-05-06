@@ -55,7 +55,7 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorUserEmail(String userEmail) {
-        return mongoRepository.findAllByUserEmail(userEmail)
+        return mongoRepository.findAllByUserEmailOrderByDateDesc(userEmail)
                 .stream()
                 .findFirst()
                 .map(mapper::toDomain);
@@ -63,8 +63,8 @@ public class BookingMongoAdapter implements BookingRepository {
 
     // Obtener las reservas de usuario
     @Override
-    public List<Booking> findAllByUserEmail(String userEmail) {
-        return mongoRepository.findAllByUserEmail(userEmail)
+    public List<Booking> findAllByUserEmailOrderByDateDescail(String userEmail) {
+        return mongoRepository.findAllByUserEmailOrderByDateDesc(userEmail)
                 .stream()
                 .map(mapper::toDomain)                    // Documento -> Dominio
                 .toList();

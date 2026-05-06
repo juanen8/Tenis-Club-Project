@@ -32,6 +32,6 @@ public class GetBookingUseCaseImpl implements GetBookingUseCase {
             throw new UnauthorizedException("Usuario no autenticado");
         }
 
-        return bookingRepository.findAllByUserEmail(email); //Busca todas las reservas del usuario
+        return bookingRepository.findAllByUserEmailOrderByDateDescail(email); //Busca todas las reservas del usuario
     }
 }

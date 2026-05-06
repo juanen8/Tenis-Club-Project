@@ -14,9 +14,9 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.Bookin
 //la implementación se realiza en BookingMongoAdapter
 
 public interface BookingMongoRepository extends MongoRepository<BookingDocument, String> {
-     //Optional<BookingDocument> findAllByUserEmail(String userEmail);
+     //Optional<BookingDocument> findAllByUserEmailOrderByDateDescail(String userEmail);
      Optional<BookingDocument> findByCourtName(String courtName);
      Optional<BookingDocument> findByDateAndStartTime(LocalDate date, LocalTime startTime);
      List<BookingDocument> findByCourtNameAndDate(String courtName, LocalDate date);
-     List<BookingDocument> findAllByUserEmail(String userEmail);
+     List<BookingDocument> findAllByUserEmailOrderByDateDesc(String userEmail);
 }
