@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LoginResponseDTO {
-
+    
+    private String id;// para que el usuario al borrar su cuenta, pueda identificar su cuenta con el id y eliminarla
     private String name;
     private String surname;
     private String email;
