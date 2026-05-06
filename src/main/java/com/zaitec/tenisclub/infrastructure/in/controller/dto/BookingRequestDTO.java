@@ -20,9 +20,9 @@ public class BookingRequestDTO {
     //@Schema(example = "2026-05-06") //Opcional, prefiero cómo lo interpreta Swagger
     private LocalDate date;//Obligatorio
 
-    @Schema(example = "14:00:00")
+    @Schema(example = "14:00")
     private LocalTime startTime;//Obligatorio
 
-    @Schema(example = "15:00:00")
+    @Schema(example = "15:00")
     private LocalTime endTime;//Obligatorio
 }
