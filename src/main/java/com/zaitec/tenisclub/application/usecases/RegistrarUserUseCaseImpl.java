@@ -88,7 +88,8 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
 
         // Encriptamos la contraseña antes de guardar
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        //Asignar rol por defecto
+        
+        //Asignar rol por defecto forzando a que el rol sea "Socio" para todos los usuarios que se registren, independientemente de lo que envíe el cliente en la petición
         user.setRole("Socio");
         return userRepository.guardar(user);
 

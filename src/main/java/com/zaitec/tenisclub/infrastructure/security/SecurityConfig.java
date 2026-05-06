@@ -28,6 +28,15 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+                
+                //Se una exceptionHandling para manejar las excepciones de seguridad, como la falta de autenticación o autorización. En este caso, configuramos un manejador para cada tipo de excepción.
+                // Configuramos un manejador de autenticación personalizado para endpoints protegidos.
+                .exceptionHandling(ex -> ex// exeptionHandling se encarga de manejar las excepciones de seguridad, como la falta de autenticación o autorización. En este caso, configuramos un manejador para cada tipo de excepción.
+                    .authenticationEntryPoint((request, response, authExeption)->//authenticationEntryPoint se encarga de manejar los errores de autenticación, como cuando un usuario no proporciona credenciales o proporciona credenciales inválidas. En este caso, respondemos con un error 401 Unauthorized y un mensaje personalizado.
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "No autorizado: se requiere autenticación")//Si el usuario no está autenticado, respondemos con 401 Unauthorized.
+                )
+
+                )
                 .exceptionHandling(exception -> exception
                     // Configuramos un manejador de acceso denegado personalizado para endpoints protegidos.
                         .accessDeniedHandler((request, response, ex) ->// Si el usuario autenticado no tiene el rol requerido, respondemos con 403 Forbidden.
