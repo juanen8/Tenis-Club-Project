@@ -1,6 +1,7 @@
 package com.zaitec.tenisclub.application.usecases;
 
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
@@ -14,11 +15,12 @@ public class LoginUserUseCaseImpl implements LoginUserUseCase {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
-
-    public LoginUserUseCaseImpl(UserRepository userRepository) {
+    public LoginUserUseCaseImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.jwtService = new JwtService(); // Inicializamos el servicio de JWT para generar tokens
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Comprobación de si el email existe o no en la base de datos
@@ -29,7 +31,7 @@ public class LoginUserUseCaseImpl implements LoginUserUseCase {
         User user = userRepository.buscarPorEmail(email)
         .orElseThrow(() -> new LoginUserException("Credenciales inválidas"));
         //Si el usuario existe, comprobamos si la contraseña es correcta, si no lo es lanzamos una excepción de credenciales inválidas
-        if (!user.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
         throw new LoginUserException("Credenciales inválidas");
         }
         //Si el email y la contraseña son correctos, devolvemos el usuario
