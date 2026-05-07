@@ -9,8 +9,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.DeleteMapping;
+
 
 import com.zaitec.tenisclub.dominio.model.Booking;
+import com.zaitec.tenisclub.dominio.ports.in.CancelBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.GetBookingUseCase;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.BookingRequestDTO;
@@ -29,11 +33,15 @@ public class BookingController {
 
     private final CreateBookingUseCase createBookingUseCase;// Inyectamos el caso de uso de creación para poder crear nuevas reservas en el endpoint de creación
     private final GetBookingUseCase getBookingUseCase;
+    private final CancelBookingUseCase cancelBookingUseCase;
 
-    public BookingController(CreateBookingUseCase createBookingUseCase, GetBookingUseCase getBookingUseCase) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor.
+    public BookingController(CreateBookingUseCase createBookingUseCase,
+                             GetBookingUseCase getBookingUseCase,
+                             CancelBookingUseCase cancelBookingUseCase) {// Constructor para inyectar los casos de uso y el servicio de JWT a través del constructor.
         //Esto nos permite usar la lógica de negocio definida en los casos de uso y generar tokens JWT para la autenticación.
         this.createBookingUseCase = createBookingUseCase;// Inyectamos el caso de uso de creación para poder crear nuevas reservas en el endpoint de creación
         this.getBookingUseCase = getBookingUseCase;
+        this.cancelBookingUseCase = cancelBookingUseCase;
     }
 
 
@@ -91,5 +99,15 @@ public class BookingController {
                 .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    // Endpoint para cancelar una reserva mediante su id
+    @Operation(summary = "Cancelar una reserva")
+    @DeleteMapping("/cancelBooking")
+    public ResponseEntity<Void> cancelBooking(@PathVariable String id) {
+
+        cancelBookingUseCase.cancelBooking(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

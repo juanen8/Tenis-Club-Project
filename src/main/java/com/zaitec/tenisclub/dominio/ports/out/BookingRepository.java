@@ -24,4 +24,6 @@ public interface BookingRepository {
     Optional<Booking> buscarPorisCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime);
     // Devuelve si la pista está ocupada en el rango indicado.
     boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime);
+    // Localizará la reserva a cancelar
+    Optional<Booking> findById(String bookingId);
 }

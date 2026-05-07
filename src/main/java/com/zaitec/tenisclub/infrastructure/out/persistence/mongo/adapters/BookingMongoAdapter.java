@@ -96,4 +96,13 @@ public class BookingMongoAdapter implements BookingRepository {
     public boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
         return buscarPorisCourtOccupied(courtName, date, startTime, endTime).isPresent();
     }
+
+    @Override
+    public Optional<Booking> findById(String bookingId) {
+
+        return mongoRepository.findById(bookingId)
+                .map(mapper::toDomain);
+
+    }
+
 }
