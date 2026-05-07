@@ -18,13 +18,21 @@ public class UpdateCourtUseCaseImpl implements UpdateCourtUseCase {
 
     @Override
     public Court updateCourt(String name, Court court) {
-        // 1. Validamos que la pista exista
-        Court existingCourt = findCourtByName(name);
-        // 2. Actualizamos los campos editables
-        existingCourt.setName(court.getName());
-        existingCourt.setType(court.getType());
-        existingCourt.setCourtNumber(court.getCourtNumber());
-        // 3. Guardamos y devolvemos la pista actualizada
+        Court existingCourt = courtRepository.buscarPorNombre(name)
+                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con nombre: " + name));
+
+        // Actualizar campos solo si no son null o blank
+        if (court.getName() != null && !court.getName().isBlank()) {
+            existingCourt.setName(court.getName());
+        }
+        if (court.getType() != null && !court.getType().isBlank()) {
+            existingCourt.setType(court.getType());
+        }
+        if (court.getCourtNumber() > 0) {
+            existingCourt.setCourtNumber(court.getCourtNumber());
+        }
+
+        // Devolvemos la pista actualizada después de guardarla en el repositorio.
         return courtRepository.guardar(existingCourt);
     }
 

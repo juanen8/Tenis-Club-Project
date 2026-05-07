@@ -57,8 +57,8 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
             throw new UserBadRequest("El nombre solo puede contener letras");
         }
 
-        if (!user.getSurname().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:\\s[A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
-            throw new UserBadRequest("El apellido solo puede contener letras");
+        if (!user.getSurname().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
+            throw new UserBadRequest("Los apellidos solo puede contener letras, espacios entre palabras, tildes y guiones");
         }
 
         if (user.getEmail() == null || user.getEmail().isBlank()) {
