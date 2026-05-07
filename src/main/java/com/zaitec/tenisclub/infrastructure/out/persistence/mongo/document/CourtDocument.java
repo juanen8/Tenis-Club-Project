@@ -3,6 +3,7 @@ package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,5 +22,6 @@ public class CourtDocument {
     @Indexed(unique = true)
     private String name;
     private String type;
+    @Field("court_number")
     private int courtNumber;
 }
