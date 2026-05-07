@@ -4,14 +4,13 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.DeleteMapping;
-
 
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.dominio.ports.in.CancelBookingUseCase;
@@ -103,8 +102,8 @@ public class BookingController {
 
     // Endpoint para cancelar una reserva mediante su id
     @Operation(summary = "Cancelar una reserva")
-    @DeleteMapping("/cancelBooking")
-    public ResponseEntity<Void> cancelBooking(@PathVariable String id) {
+    @DeleteMapping("/cancelBooking/{id}")
+    public ResponseEntity<Void> cancelBooking(@PathVariable("id") String id) {
 
         cancelBookingUseCase.cancelBooking(id);
 
