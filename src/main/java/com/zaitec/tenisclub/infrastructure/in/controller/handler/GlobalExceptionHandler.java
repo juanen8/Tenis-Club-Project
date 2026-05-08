@@ -5,6 +5,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
+import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
+import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
+import com.zaitec.tenisclub.dominio.exception.CourtNotFoundException;
+import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
@@ -37,6 +42,17 @@ public class GlobalExceptionHandler {
         //Esta tiene que dar error 400, el cual era validación fallida por nombre, contraseña... En este caso es la contraseña
     }
 
+    @ExceptionHandler(DeleteUseCase.class)
+    public ResponseEntity<ErrorResponseDTO> handleDeleteUseCase(DeleteUseCase ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+
     @ExceptionHandler(LoginUserException.class)
     public ResponseEntity<ErrorResponseDTO> handleLoginUserException(LoginUserException ex) {
         ErrorResponseDTO error = new ErrorResponseDTO(
@@ -46,6 +62,7 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
+    
     @ExceptionHandler(LoginJwtExeption.class)// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
     public ResponseEntity<ErrorResponseDTO> handleLoginJwtExeption(LoginJwtExeption ex) {// Aquí manejamos la excepción personalizada que lanzamos desde el servicio de JWT cuando el token ha expirado o es inválido. Esta excepción se captura aquí y se devuelve una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
         ErrorResponseDTO error = new ErrorResponseDTO(// Creamos un objeto de error con el mensaje de la excepción y el estado HTTP 401 Unauthorized
@@ -56,4 +73,42 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);// Devolvemos la respuesta con el objeto de error y el estado HTTP 401 Unauthorized
     }
 
+    @ExceptionHandler(CourtAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCourtAlreadyExists(CourtAlreadyExistsException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(BookingBadRequestException.class)
+    public ResponseEntity<ErrorResponseDTO> handleBookingBadRequest(BookingBadRequestException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(BookingConflictException.class)
+    public ResponseEntity<ErrorResponseDTO> handleConflict(BookingConflictException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+    @ExceptionHandler(CourtNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCourtNotFoundException(CourtNotFoundException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
 }

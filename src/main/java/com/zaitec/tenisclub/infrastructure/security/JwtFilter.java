@@ -1,7 +1,11 @@
 package com.zaitec.tenisclub.infrastructure.security;
 
 import java.io.IOException;
+import java.util.Collections;
 
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -36,8 +40,16 @@ public class JwtFilter extends OncePerRequestFilter {// Filtro de seguridad que 
        try {// Si el encabezado Authorization está presente y comienza con "Bearer ", extraemos el token JWT del encabezado, lo validamos utilizando el servicio de JWT, y si es válido, extraemos el email del usuario y lo establecemos en el contexto de seguridad de Spring Security para que pueda ser utilizado en los controladores y servicios.
         String token = authHeader.substring(7);// Extraemos el token JWT del encabezado Authorization, eliminando la parte "Bearer " al principio del valor del encabezado.
         String email = jwtService.extractEmail(token);// Validamos el token JWT utilizando el servicio de JWT, y si es válido, extraemos el email del usuario del token. Si el token no es válido o ha expirado, el servicio de JWT lanzará una excepción personalizada (LoginJwtExeption) que manejaremos en el bloque catch para devolver una respuesta adecuada al cliente.
+        String role = jwtService.extractRole(token);
         
         request.setAttribute("userEmail", email);// Establecemos el email del usuario como un atributo en la solicitud para que pueda ser utilizado en los controladores y servicios. Esto nos permite acceder al email del usuario autenticado en cualquier parte de la aplicación a través de la solicitud.
+
+        var authority = role == null || role.isBlank() // Si el rol es nulo o está en blanco, no asignamos ninguna autoridad al usuario. De lo contrario, asignamos una autoridad basada en el rol extraído del token (por ejemplo, "ROLE_ADMIN" o "ROLE_SOCIO").
+            ? Collections.<SimpleGrantedAuthority>emptyList() // Si el rol es nulo o está en blanco, no asignamos ninguna autoridad al usuario, por lo que devolvemos una lista vacía de autoridades.
+            : Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())); // Si el rol no es nulo ni está en blanco, asignamos una autoridad basada en el rol extraído del token. 
+
+        var authentication = new UsernamePasswordAuthenticationToken(email, null, authority); // Creamos un objeto de autenticación de Spring Security (UsernamePasswordAuthenticationToken) utilizando el email del usuario como principal, sin credenciales (null), y con las autoridades asignadas basadas en el rol extraído del token. Este objeto de autenticación se utilizará para establecer la identidad del usuario en el contexto de seguridad de Spring Security.
+        SecurityContextHolder.getContext().setAuthentication(authentication); // Establecemos el objeto de autenticación en el contexto de seguridad de Spring Security, lo que indica que el usuario ha sido autenticado correctamente y su identidad está disponible para ser utilizada en los controladores y servicios de la aplicación.
 
         filterChain.doFilter(request, response);// Pasamos la solicitud al siguiente filtro en la cadena de filtros de seguridad de Spring Security después de haber validado el token JWT y establecido el email del usuario en la solicitud.
         } catch (LoginJwtExeption e) {// Si ocurre una excepción de autenticación relacionada con el token JWT (como un token expirado o inválido), capturamos la excepción y devolvemos una respuesta con el estado HTTP 401 Unauthorized y un mensaje de error adecuado.
