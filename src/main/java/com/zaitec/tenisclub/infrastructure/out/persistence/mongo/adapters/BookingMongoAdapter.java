@@ -67,16 +67,17 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime) {
-        return mongoRepository.findByDateAndStartTime(date, startTime)
-                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+        return mongoRepository.findByDateAndStartTime(date.toString(), startTime.toString())
+                .map(mapper::toDomain);
     }
 
     @Override
     public Optional<Booking> buscarPorisCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
-        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date);
+        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date.toString());
 
         return bookings.stream()
-                .filter(booking -> startTime.isBefore(booking.getEndTime()) && endTime.isAfter(booking.getStartTime()))
+                .filter(booking -> startTime.isBefore(LocalTime.parse(booking.getEndTime()))
+                        && endTime.isAfter(LocalTime.parse(booking.getStartTime())))
                 .findFirst()
                 .map(mapper::toDomain);
     }
@@ -84,5 +85,4 @@ public class BookingMongoAdapter implements BookingRepository {
     @Override
     public boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
         return buscarPorisCourtOccupied(courtName, date, startTime, endTime).isPresent();
-    }
-}
+    }}

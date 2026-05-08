@@ -120,7 +120,7 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
         }
 
         booking.setUserEmail(emailLogueado);
-        booking.setStatus("Ocupado");
+        booking.setStatus("confirmed");
 
         // VALIDAR USUARIO EXISTE
         if (userRepository.buscarPorEmail(emailLogueado).isEmpty()) {
