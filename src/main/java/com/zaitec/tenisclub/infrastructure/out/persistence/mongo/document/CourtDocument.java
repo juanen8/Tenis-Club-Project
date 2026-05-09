@@ -17,17 +17,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CourtDocument {
 
-    @Id // Anotación de MongoDB para indicar que este campo es el identificador del
-        // documento
-    private String id; // Campo para almacenar el ID del documento en MongoDB
-    @Indexed(unique = true) // Anotación de MongoDB para crear un índice único en el campo name, lo que
-                            // garantiza que no se puedan crear pistas con el mismo nombre
-    private String name; // Campo para almacenar el nombre de la pista, que debe ser único
-    private String type; // Campo para almacenar el tipo de pista (por ejemplo, tierra batida, hierba,
-                         // pista dura)
-    @Field("court_number") // Anotación de MongoDB para mapear el campo courtNumber al nombre court_number
-                           // en la base de datos, lo que mejora la legibilidad y consistencia con otros
-                           // campos
-    private int courtNumber; // Campo para almacenar el número de la pista, que puede ser útil para
-                             // identificarla en el club.
+    @Id
+    private String id; // El campo id es el identificador único del documento en MongoDB, anotado con
+                       // @Id para indicar que es la clave primaria.
+    @Indexed(unique = true) // Anotación para crear un índice único en el campo name, lo que garantiza que
+                            // no se puedan crear pistas con el mismo nombre.
+    private String name; // El campo name representa el nombre de la pista, y es único para evitar
+                         // duplicados.
+    private String type; // El campo type representa el tipo de pista (por ejemplo, tierra batida,
+                         // hierba, etc.).
+    @Field("court_number") // Anotación para mapear el campo courtNumber al nombre "court_number" en
+                           // MongoDB
+    private int courtNumber; // El campo courtNumber representa el número de la pista, y se mapea a
+                             // "court_number" en MongoDB para seguir una convención de nombres más común en
+                             // bases de datos.
 }
