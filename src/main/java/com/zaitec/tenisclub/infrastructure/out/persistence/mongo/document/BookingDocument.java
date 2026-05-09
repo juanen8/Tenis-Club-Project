@@ -28,9 +28,9 @@ public class BookingDocument {
     private String id;
     private String courtName;
     private String userEmail;
-    private LocalDate date;
-    private LocalTime startTime;
-    private LocalTime endTime;
+    private String date;
+    private String startTime;
+    private String endTime;
     private String status;
 }
 

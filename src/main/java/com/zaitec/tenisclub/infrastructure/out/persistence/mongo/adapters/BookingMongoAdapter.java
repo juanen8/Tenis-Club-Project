@@ -19,9 +19,9 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.Book
 
 //aqui se implementa la interfaz del infrastructure/mongo/ de dominio usando el repositorio de mongo/repository/BookingMongoRepository
 // y el mapper para convertir entre el dominio y el documento de mongo
-//desde mongo/repository/UserMongoRepository se obtiene el documento de mongo y
+//desde mongo/repository/BookingMongoRepository se obtiene el documento de mongo y
 // se convierte a dominio usando el mapper, y desde el dominio se convierte a
-// mongo/document/Userdocument para guardarlo en mongo.
+// mongo/document/Bookingdocument para guardarlo en mongo.
 
 @Component
 public class BookingMongoAdapter implements BookingRepository {
@@ -70,7 +70,7 @@ public class BookingMongoAdapter implements BookingRepository {
                 .toList();
     }
 
-    @Override
+    @Override   
     public Optional<Booking> buscarPorCourtName(String courtName) {
         return mongoRepository.findByCourtName(courtName)
                 .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
@@ -78,16 +78,17 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime) {
-        return mongoRepository.findByDateAndStartTime(date, startTime)
-                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+        return mongoRepository.findByDateAndStartTime(date.toString(), startTime.toString())
+                .map(mapper::toDomain);
     }
 
     @Override
     public Optional<Booking> buscarPorisCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
-        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date);
+        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date.toString());
 
         return bookings.stream()
-                .filter(booking -> startTime.isBefore(booking.getEndTime()) && endTime.isAfter(booking.getStartTime()))
+                .filter(booking -> startTime.isBefore(LocalTime.parse(booking.getEndTime()))
+                        && endTime.isAfter(LocalTime.parse(booking.getStartTime())))
                 .findFirst()
                 .map(mapper::toDomain);
     }
@@ -97,12 +98,11 @@ public class BookingMongoAdapter implements BookingRepository {
         return buscarPorisCourtOccupied(courtName, date, startTime, endTime).isPresent();
     }
 
+
     @Override
-    public Optional<Booking> findById(String bookingId) {
-
-        return mongoRepository.findById(bookingId)
+    public Optional<Booking> findById(String id) {
+        return mongoRepository.findById(id)
                 .map(mapper::toDomain);
-
     }
 
 }
