@@ -40,7 +40,7 @@ public class AvailabilityCalendarUseCaseImpl implements AvailabilityCalendarUseC
 
             AvailabilityCalendar daySchedule;
 
-            // COMPROBAR SI ES FESTIVO
+            // Comprueba así si el día es festivo, antes de qué dia de la semana es. Si es festivo nos da igual si es lunes o sábado
             if (Schedule.HOLIDAYS.contains(date)) {
 
                 daySchedule = Schedule.HOLIDAY_SCHEDULE;
@@ -52,7 +52,7 @@ public class AvailabilityCalendarUseCaseImpl implements AvailabilityCalendarUseC
                 );
             }
 
-            // SI EL CLUB ESTÁ CERRADO, DEVOLVER LISTA VACÍA
+            // Si está cerrado devolver la lista vacía
             if (!daySchedule.isAvailable()) {
                 availabilityMap.put(court.getName(), availabilityList);
                 continue;

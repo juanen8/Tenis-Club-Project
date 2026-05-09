@@ -58,7 +58,7 @@ public class Schedule {
             new AvailabilityCalendar(
                     /*LocalTime.of(9, 0),
                     LocalTime.of(20, 0),
-                    true  */               //En caso de querer probar, quitar los comentarios y comentar lo que viene abajo. Al descomentarlos, se atribuyen a los valores
+                    true  */                 //En caso de querer probar, quitar los comentarios y comentar lo que viene abajo. Al descomentarlos, se atribuyen a los valores
                                              //de inicio de horario, final de horario y disponibilidad
 
                     LocalTime.of(8, 0),
@@ -70,7 +70,7 @@ public class Schedule {
             new AvailabilityCalendar(
                     /*null,
                     null,
-                    false*/                //En caso de querer probar, quitar los comentarios y comentar lo que viene abajo. Al descomentarlos, se atribuyen a los valores
+                    false*/                 //En caso de querer probar, quitar los comentarios y comentar lo que viene abajo. Al descomentarlos, se atribuyen a los valores
                                             //de inicio de horario, final de horario y disponibilidad
 
                     LocalTime.of(8, 0),
@@ -87,9 +87,7 @@ public class Schedule {
             LocalDate.of(2026, 12, 25), //Navidad
             LocalDate.of(2027, 1, 1)    //Año nuevo
     );
-    /*  La disponibilidad en estos días festivos será negativa, por lo que no se podrá reservar esos días.
-
-     */
+    // La disponibilidad en estos días festivos será negativa, por lo que no se podrá reservar esos días.
     public static final AvailabilityCalendar HOLIDAY_SCHEDULE =
             new AvailabilityCalendar(
                     null,
