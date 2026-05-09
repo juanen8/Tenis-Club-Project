@@ -1,9 +1,3 @@
-/*  IMPORTANTE: El horario está fijado dentro de la franja que nos han propuesto (8:00-22:00),
-    así evitamos que se puedan hacer reservas fuera de ese horario. En caso de que se
-    quiera cambiar esa franja horaria,
-
- */
-
 package com.zaitec.tenisclub.application.usecases;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,6 +10,8 @@ import java.time.LocalDateTime;
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
 import com.zaitec.tenisclub.dominio.model.Booking;
+import com.zaitec.tenisclub.dominio.model.Schedule;
+import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
@@ -51,6 +47,7 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
          la lógica de negocio del método de la interfaz, y también facilita la
          reutilización de la lógica en otros casos de uso si es necesario.*/
     }
+
     @Override
     public Booking execute(Booking booking) {
 
@@ -74,8 +71,27 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new BookingBadRequestException("Las reservas deben ser de intervalos exactos de 1 hora");
         }
 
-        LocalTime openingTime = LocalTime.of(8, 0);
-        LocalTime closingTime = LocalTime.of(22, 0);
+        AvailabilityCalendar schedule;
+
+        // COMPROBAR SI ES FESTIVO
+        if (Schedule.HOLIDAYS.contains(booking.getDate())) {
+
+            schedule = Schedule.HOLIDAY_SCHEDULE;
+
+        } else {
+
+            schedule = Schedule.WEEK_SCHEDULE.get(
+                    booking.getDate().getDayOfWeek()
+            );
+        }
+
+        // VALIDAR SI EL CLUB ESTÁ ABIERTO
+        if (!schedule.isAvailable()) {
+            throw new BookingBadRequestException("El club está cerrado ese día");
+        }
+
+        LocalTime openingTime = schedule.getStartTime();
+        LocalTime closingTime = schedule.getEndTime();
 
         LocalTime start = booking.getStartTime();
         LocalTime end = booking.getEndTime();
