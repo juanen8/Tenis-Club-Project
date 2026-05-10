@@ -87,8 +87,10 @@ public class BookingMongoAdapter implements BookingRepository {
         List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date.toString());
 
         return bookings.stream()
-                .filter(booking -> startTime.isBefore(LocalTime.parse(booking.getEndTime()))
-                        && endTime.isAfter(LocalTime.parse(booking.getStartTime())))
+                .filter(booking ->
+                        !"CANCELLED".equalsIgnoreCase(booking.getStatus())
+                                && startTime.isBefore(LocalTime.parse(booking.getEndTime()))
+                                && endTime.isAfter(LocalTime.parse(booking.getStartTime())))
                 .findFirst()
                 .map(mapper::toDomain);
     }
