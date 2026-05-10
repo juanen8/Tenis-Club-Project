@@ -6,6 +6,7 @@ import com.zaitec.tenisclub.dominio.ports.in.CancelBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.zaitec.tenisclub.dominio.model.Booking;
+import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -38,12 +39,12 @@ public class CancelBookingUseCaseImpl implements CancelBookingUseCase {
     public void cancelBooking(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+                .orElseThrow(() -> new BookingBadRequestException("Reserva no encontrada"));
 
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         if (!booking.getUserEmail().equals(email)) {
-            throw new RuntimeException("No puedes cancelar reservas de otro usuario");
+            throw new BookingBadRequestException("No puedes cancelar reservas de otro usuario");
         }
 
         /* No permitir cancelar reservas pasadas, que no se podrá hacer con el trabajo de front, pero en comprobaciones
@@ -59,7 +60,13 @@ public class CancelBookingUseCaseImpl implements CancelBookingUseCase {
                                 booking.getStartTime().isBefore(now));
 
         if (isPastBooking) {
-            throw new RuntimeException("No puedes cancelar reservas pasadas");
+            throw new BookingBadRequestException("No puedes cancelar reservas pasadas");
+        }
+
+        // No permitir cancelar una reserva ya cancelada
+
+        if ("CANCELLED".equalsIgnoreCase(booking.getStatus())) {
+            throw new BookingBadRequestException("La reserva ya estaba cancelada");
         }
 
         booking.setStatus("CANCELLED");
