@@ -26,4 +26,6 @@ public interface BookingRepository {
     boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime);
     // Localizará la reserva a cancelar
     Optional<Booking> findById(String bookingId);
+    // Eliminará la reserva cancelada
+    void deleteById(String bookingId);
 }

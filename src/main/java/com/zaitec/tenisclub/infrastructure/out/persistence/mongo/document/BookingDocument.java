@@ -1,8 +1,5 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;

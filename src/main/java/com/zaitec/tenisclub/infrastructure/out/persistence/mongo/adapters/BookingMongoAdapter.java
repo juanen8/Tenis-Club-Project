@@ -107,4 +107,9 @@ public class BookingMongoAdapter implements BookingRepository {
                 .map(mapper::toDomain);
     }
 
+    @Override
+    public void deleteById(String id) {
+        mongoRepository.deleteById(id);
+    }
+
 }

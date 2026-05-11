@@ -1,17 +1,17 @@
 package com.zaitec.tenisclub.application.usecases;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalTime;
-import java.time.LocalDateTime;
-
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
+import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.dominio.model.Schedule;
-import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
@@ -124,9 +124,9 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
                 booking.getDate(),
                 booking.getStartTime()
         );
-
-        if (fechaHoraReserva.isBefore(LocalDateTime.now())) {
-            throw new BookingBadRequestException("No se pueden crear reservas para fechas pasadas");
+// No se pueden crear reservas en horas pasadas o en la hora actual, solo a partir de la siguiente hora en punto
+        if (!fechaHoraReserva.isAfter(LocalDateTime.now())) {
+            throw new BookingBadRequestException("No se pueden crear reservas en horas pasadas o en la hora actual");
         }
 
         // Obtener usuario logueado

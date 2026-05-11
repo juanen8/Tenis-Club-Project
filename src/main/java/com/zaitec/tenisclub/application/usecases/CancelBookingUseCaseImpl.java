@@ -63,14 +63,8 @@ public class CancelBookingUseCaseImpl implements CancelBookingUseCase {
             throw new BookingBadRequestException("No puedes cancelar reservas pasadas");
         }
 
-        // No permitir cancelar una reserva ya cancelada
-
-        if ("CANCELLED".equalsIgnoreCase(booking.getStatus())) {
-            throw new BookingBadRequestException("La reserva ya estaba cancelada");
-        }
-
-        booking.setStatus("CANCELLED");
-        bookingRepository.guardar(booking);
+        // Borrado físico
+        bookingRepository.deleteById(bookingId);
 
     }
 }
