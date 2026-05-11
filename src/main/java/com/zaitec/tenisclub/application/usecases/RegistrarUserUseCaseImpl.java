@@ -58,8 +58,7 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
         }
 
         if (!user.getSurname().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
-            throw new UserBadRequest(
-                    "Los apellidos solo puede contener letras, espacios entre palabras, tildes y guiones");
+            throw new UserBadRequest("Los apellidos solo puede contener letras, espacios entre palabras, tildes y guiones");
         }
 
         if (user.getEmail() == null || user.getEmail().isBlank()) {

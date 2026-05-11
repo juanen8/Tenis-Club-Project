@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 
 import com.zaitec.tenisclub.dominio.model.Booking;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.BookingDocument;
+import org.mapstruct.Mapping;
 
 //Paso 8. Mapper de MapStruct
 //El mapper es el encargado de convertir entre el modelo de dominio/model/Booking
@@ -24,6 +25,14 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.Bookin
 
 @Mapper(componentModel = "spring")
 public interface BookingMapper {
+
+    @Mapping(target = "date", expression = "java(booking.getDate().toString())")
+    @Mapping(target = "startTime", expression = "java(booking.getStartTime().toString())")
+    @Mapping(target = "endTime", expression = "java(booking.getEndTime().toString())")
     BookingDocument toDocument(Booking booking);
+
+    @Mapping(target = "date", expression = "java(java.time.LocalDate.parse(document.getDate()))")
+    @Mapping(target = "startTime", expression = "java(java.time.LocalTime.parse(document.getStartTime()))")
+    @Mapping(target = "endTime", expression = "java(java.time.LocalTime.parse(document.getEndTime()))")
     Booking toDomain(BookingDocument document);
 }

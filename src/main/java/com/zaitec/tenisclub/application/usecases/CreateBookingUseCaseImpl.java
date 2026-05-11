@@ -1,21 +1,17 @@
-/*  IMPORTANTE: El horario está fijado dentro de la franja que nos han propuesto (8:00-22:00),
-    así evitamos que se puedan hacer reservas fuera de ese horario. En caso de que se
-    quiera cambiar esa franja horaria,
-
- */
-
 package com.zaitec.tenisclub.application.usecases;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalTime;
-import java.time.LocalDateTime;
-
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
+import com.zaitec.tenisclub.dominio.model.AvailabilityCalendar;
 import com.zaitec.tenisclub.dominio.model.Booking;
+import com.zaitec.tenisclub.dominio.model.Schedule;
 import com.zaitec.tenisclub.dominio.ports.in.CreateBookingUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
@@ -51,10 +47,11 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
          la lógica de negocio del método de la interfaz, y también facilita la
          reutilización de la lógica en otros casos de uso si es necesario.*/
     }
+
     @Override
     public Booking execute(Booking booking) {
 
-        // VALIDACIÓN CAMPOS OBLIGATORIOS
+        // Valida los campos obligatorios
         if (booking.getCourtName() == null || booking.getCourtName().isBlank()
                 || booking.getDate() == null
                 || booking.getStartTime() == null
@@ -62,20 +59,39 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new BookingBadRequestException("Faltan datos obligatorios para crear la reserva");
         }
 
-        // VALIDACIÓN FRANJAS EN PUNTO
+        // Valida que las franjas que hemos usado sean franjas en punto
         if (booking.getStartTime().getMinute() != 0 || booking.getEndTime().getMinute() != 0) {
             throw new BookingBadRequestException("Solo se permiten franjas en punto (ejemplo: 12:00-13:00)");
         }
 
-        // VALIDACIÓN DURACIÓN EXACTA
+        // Valida que la duración sea exacta
         long minutos = Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes();
 
         if (minutos != 60) {
             throw new BookingBadRequestException("Las reservas deben ser de intervalos exactos de 1 hora");
         }
 
-        LocalTime openingTime = LocalTime.of(8, 0);
-        LocalTime closingTime = LocalTime.of(22, 0);
+        AvailabilityCalendar schedule;
+
+        // Comprueba así si el día es festivo, antes de qué dia de la semana es. Si es festivo nos da igual si es lunes o sábado
+        if (Schedule.HOLIDAYS.contains(booking.getDate())) {
+
+            schedule = Schedule.HOLIDAY_SCHEDULE;
+
+        } else {
+
+            schedule = Schedule.WEEK_SCHEDULE.get(
+                    booking.getDate().getDayOfWeek()
+            );
+        }
+
+        // Si está cerrado devolver la lista vacía
+        if (!schedule.isAvailable()) {
+            throw new BookingBadRequestException("El club está cerrado ese día");
+        }
+
+        LocalTime openingTime = schedule.getStartTime();
+        LocalTime closingTime = schedule.getEndTime();
 
         LocalTime start = booking.getStartTime();
         LocalTime end = booking.getEndTime();
@@ -85,16 +101,16 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new BookingBadRequestException("La hora de fin debe ser posterior a la de inicio");
         }
 
-        // DETECTAR SI EL HORARIO PASA LA MEDIANOCHE
+        // Detectar si el horario pasa de media noche
         boolean overnightSchedule = closingTime.isBefore(openingTime);
 
         if (!overnightSchedule) {
-            // HORARIO NORMAL
+            // Horario normal
             if (start.isBefore(openingTime) || end.isAfter(closingTime)) {
                 throw new BookingBadRequestException("Reserva fuera del horario permitido");
             }
         } else {
-            // HORARIO FUERA DE TIEMPO
+            // Horario fuera de tiempo
             boolean startValid = !start.isBefore(openingTime) || !start.isAfter(closingTime);
             boolean endValid = !end.isBefore(openingTime) || !end.isAfter(closingTime);
 
@@ -103,36 +119,36 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             }
         }
 
-        //VALIDAR QUE LA FECHA NO SEA PASADA
+        //Validar que la fecha es pasada
         LocalDateTime fechaHoraReserva = LocalDateTime.of(
                 booking.getDate(),
                 booking.getStartTime()
         );
-
-        if (fechaHoraReserva.isBefore(LocalDateTime.now())) {
-            throw new BookingBadRequestException("No se pueden crear reservas para fechas pasadas");
+// No se pueden crear reservas en horas pasadas o en la hora actual, solo a partir de la siguiente hora en punto
+        if (!fechaHoraReserva.isAfter(LocalDateTime.now())) {
+            throw new BookingBadRequestException("No se pueden crear reservas en horas pasadas o en la hora actual");
         }
 
-        // OBTENER USUARIO LOGUEADO
+        // Obtener usuario logueado
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
         if (emailLogueado == null || emailLogueado.isBlank() || "anonymousUser".equals(emailLogueado)) {
             throw new BookingBadRequestException("No se pudo identificar al usuario autenticado");
         }
 
         booking.setUserEmail(emailLogueado);
-        booking.setStatus("Ocupado");
+        booking.setStatus("confirmed");
 
-        // VALIDAR USUARIO EXISTE
+        // Validar si existe el usuario
         if (userRepository.buscarPorEmail(emailLogueado).isEmpty()) {
             throw new BookingBadRequestException("El usuario autenticado no existe en la base de datos activa");
         }
 
-        // VALIDAR PISTA EXISTE
+        // Validar si la pista existe
         if (courtRepository.buscarPorNombre(booking.getCourtName()).isEmpty()) {
             throw new BookingBadRequestException("La pista seleccionada no existe");
         }
 
-        // VALIDAR SOLAPAMIENTO
+        // Validar solapamiento
         boolean estaOcupada = bookingRepository.isCourtOccupied(
                 booking.getCourtName(),
                 booking.getDate(),
@@ -144,7 +160,7 @@ public class CreateBookingUseCaseImpl implements CreateBookingUseCase {
             throw new BookingConflictException("La pista ya está reservada en ese horario");
         }
 
-        // GUARDAR RESERVA
+        // Guarda la reserva
         return bookingRepository.guardar(booking);
     }
 }

@@ -55,8 +55,19 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorUserEmail(String userEmail) {
-        return mongoRepository.findByUserEmail(userEmail)
-                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+        return mongoRepository.findAllByUserEmailOrderByDateDesc(userEmail)
+                .stream()
+                .findFirst()
+                .map(mapper::toDomain);
+    }
+
+    // Obtener las reservas de usuario
+    @Override
+    public List<Booking> findAllByUserEmailOrderByDateDescail(String userEmail) {
+        return mongoRepository.findAllByUserEmailOrderByDateDesc(userEmail)
+                .stream()
+                .map(mapper::toDomain)                    // Documento -> Dominio
+                .toList();
     }
 
     @Override   
@@ -67,16 +78,19 @@ public class BookingMongoAdapter implements BookingRepository {
 
     @Override
     public Optional<Booking> buscarPorDateAndTime(LocalDate date, LocalTime startTime) {
-        return mongoRepository.findByDateAndStartTime(date, startTime)
-                .map(mapper::toDomain);                    // Documento -> Dominio (si existe)
+        return mongoRepository.findByDateAndStartTime(date.toString(), startTime.toString())
+                .map(mapper::toDomain);
     }
 
     @Override
     public Optional<Booking> buscarPorisCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
-        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date);
+        List<BookingDocument> bookings = mongoRepository.findByCourtNameAndDate(courtName, date.toString());
 
         return bookings.stream()
-                .filter(booking -> startTime.isBefore(booking.getEndTime()) && endTime.isAfter(booking.getStartTime()))
+                .filter(booking ->
+                        !"CANCELLED".equalsIgnoreCase(booking.getStatus())
+                                && startTime.isBefore(LocalTime.parse(booking.getEndTime()))
+                                && endTime.isAfter(LocalTime.parse(booking.getStartTime())))
                 .findFirst()
                 .map(mapper::toDomain);
     }
@@ -85,4 +99,17 @@ public class BookingMongoAdapter implements BookingRepository {
     public boolean isCourtOccupied(String courtName, LocalDate date, LocalTime startTime, LocalTime endTime) {
         return buscarPorisCourtOccupied(courtName, date, startTime, endTime).isPresent();
     }
+
+
+    @Override
+    public Optional<Booking> findById(String id) {
+        return mongoRepository.findById(id)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public void deleteById(String id) {
+        mongoRepository.deleteById(id);
+    }
+
 }

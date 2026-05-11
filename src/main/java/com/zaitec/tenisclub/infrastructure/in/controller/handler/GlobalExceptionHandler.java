@@ -14,6 +14,8 @@ import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
+import com.zaitec.tenisclub.dominio.exception.UserForbiddenException;
+import com.zaitec.tenisclub.dominio.exception.UserNotFoundException;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 
 @RestControllerAdvice
@@ -102,6 +104,7 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
+
     @ExceptionHandler(CourtNotFoundException.class)
     public ResponseEntity<ErrorResponseDTO> handleCourtNotFoundException(CourtNotFoundException ex) {
         ErrorResponseDTO error = new ErrorResponseDTO(
@@ -110,5 +113,25 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUserNotFoundException(UserNotFoundException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UserForbiddenException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUserForbidden(UserForbiddenException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.FORBIDDEN.value(),
+                "Forbidden",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
 }

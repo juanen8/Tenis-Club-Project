@@ -30,6 +30,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 
 //Paso 10. Controlador REST
 //El controlador REST es la capa que expone nuestra API al mundo exterior. Es el punto
@@ -88,8 +90,43 @@ public class CourtController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @GetMapping("/disponibilidad")
-    @Operation(summary = "Obtener calendario de disponibilidad por fecha")
+    @GetMapping("/disponibilidad")@Operation(summary = "Obtener calendario de disponibilidad por fecha")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Calendario de disponibilidad obtenido correctamente",
+                    content = @Content(
+                            examples = @ExampleObject( //Añado esto para que sea mejor el ejemplo de Swagger
+                                    value = """
+{
+  "Pista Premium": [
+    {
+      "startTime": "08:00:00",
+      "endTime": "09:00:00",
+      "available": true,
+      "status": "Disponible"
+    },
+    {
+      "startTime": "09:00:00",
+      "endTime": "10:00:00",
+      "available": false,
+      "status": "Ocupado"
+    }
+  ],
+  "Pista Central": [
+    {
+      "startTime": "08:00:00",
+      "endTime": "09:00:00",
+      "available": true,
+      "status": "Disponible"
+    }
+  ]
+}
+"""
+                            )
+                    )
+            )
+    })
     public ResponseEntity<Map<String, List<AvailabilityCalendar>>> getAvailability(
             @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) {

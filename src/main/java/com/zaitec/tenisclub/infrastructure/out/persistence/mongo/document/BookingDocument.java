@@ -1,8 +1,5 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -28,9 +25,9 @@ public class BookingDocument {
     private String id;
     private String courtName;
     private String userEmail;
-    private LocalDate date;
-    private LocalTime startTime;
-    private LocalTime endTime;
+    private String date;
+    private String startTime;
+    private String endTime;
     private String status;
 }
 
