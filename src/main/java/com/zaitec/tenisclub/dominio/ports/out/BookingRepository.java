@@ -2,6 +2,7 @@ package com.zaitec.tenisclub.dominio.ports.out;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.List;
 
@@ -28,4 +29,6 @@ public interface BookingRepository {
     Optional<Booking> findById(String bookingId);
     // Eliminará la reserva cancelada
     void deleteById(String bookingId);
+    // Elimina todas las reservas del usuario indicado.
+    void deleteByUserEmail(String userEmail);
 }

@@ -1,7 +1,7 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository;
 
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 
@@ -16,4 +16,5 @@ public interface BookingMongoRepository extends MongoRepository<BookingDocument,
      Optional<BookingDocument> findByCourtName(String courtName);
      Optional<BookingDocument> findByDateAndStartTime(String date, String startTime);
      List<BookingDocument> findByCourtNameAndDate(String courtName, String date);
+     void deleteAllByUserEmail(String userEmail);
 }

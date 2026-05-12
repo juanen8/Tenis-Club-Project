@@ -24,9 +24,12 @@ import com.zaitec.tenisclub.dominio.ports.in.DeleteCourtUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.RegisterCourtUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateCourtUseCase;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.CourtRequestDTO;
+import com.zaitec.tenisclub.infrastructure.in.controller.dto.UpdateCourtRequestDTO;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.CourtResponseDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -148,10 +151,11 @@ public class CourtController {
             @ApiResponse(responseCode = "404", description = "Pista no encontrada")
     })
     // Recibimos el nombre de la pista a actualizar como path variable y los datos actualizados en el body de la solicitud.
-    public ResponseEntity<CourtResponseDTO> updateCourt(@PathVariable String name, @RequestBody CourtRequestDTO request) {
+        public ResponseEntity<CourtResponseDTO> updateCourt(@PathVariable String name, @RequestBody UpdateCourtRequestDTO request) {
         
         // DTO de entrada -> modelo de dominio.
-        Court courtToUpdate = new Court(null, request.getName(), request.getType(), request.getCourtNumber());
+                int courtNumber = parseOptionalCourtNumber(request.getCourtNumber());
+                Court courtToUpdate = new Court(null, request.getName(), request.getType(), courtNumber);
         Court updated = updateCourtUseCase.updateCourt(name, courtToUpdate);
 
         // Modelo de dominio -> DTO de salida.
@@ -164,6 +168,17 @@ public class CourtController {
 
         return ResponseEntity.ok(response);
     }
+
+        private int parseOptionalCourtNumber(String courtNumber) {
+                if (courtNumber == null || courtNumber.isBlank()) {
+                        return 0;
+                }
+                try {
+                        return Integer.parseInt(courtNumber.trim());
+                } catch (NumberFormatException ex) {
+                        throw new IllegalArgumentException("El campo courtNumber debe ser numérico cuando se envía");
+                }
+        }
 
     // Endpoint protegido: solo ADMIN puede borrar pistas.
 

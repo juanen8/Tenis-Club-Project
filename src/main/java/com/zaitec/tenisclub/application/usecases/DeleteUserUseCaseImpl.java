@@ -9,16 +9,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.zaitec.tenisclub.dominio.model.User;
 import com.zaitec.tenisclub.dominio.ports.in.DeleteUserUseCase;
+import com.zaitec.tenisclub.dominio.ports.out.BookingRepository;
 import com.zaitec.tenisclub.dominio.ports.out.UserRepository;
 
 @Service
 public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
 
     private final UserRepository userRepository;// Repositorio para localizar y guardar usuario anonimizado
+    private final BookingRepository bookingRepository;// Repositorio para eliminar reservas del usuario
     private final PasswordEncoder passwordEncoder;// Encoder para comparar/reescribir contraseña
 
-    public DeleteUserUseCaseImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public DeleteUserUseCaseImpl(UserRepository userRepository, BookingRepository bookingRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.bookingRepository = bookingRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -72,6 +75,9 @@ public class DeleteUserUseCaseImpl implements DeleteUserUseCase {
             );
         }
         
+        // Borrado en cascada: primero eliminamos sus reservas.
+        bookingRepository.deleteByUserEmail(usuarioABorrar.getEmail());
+
         //Eliminamos el usuario de forma segura: borramos datos personales
         userRepository.eliminarPorId(usuarioABorrar.getId());
     }

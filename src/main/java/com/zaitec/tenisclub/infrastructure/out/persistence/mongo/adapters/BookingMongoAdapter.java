@@ -112,4 +112,9 @@ public class BookingMongoAdapter implements BookingRepository {
         mongoRepository.deleteById(id);
     }
 
+    @Override
+    public void deleteByUserEmail(String userEmail) {
+        mongoRepository.deleteAllByUserEmail(userEmail);
+    }
+
 }

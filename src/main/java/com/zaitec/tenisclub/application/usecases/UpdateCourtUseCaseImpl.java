@@ -19,7 +19,15 @@ public class UpdateCourtUseCaseImpl implements UpdateCourtUseCase {
     @Override
     public Court updateCourt(String name, Court court) {
         Court existingCourt = courtRepository.buscarPorNombre(name)
-                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con nombre: " + name));
+                .orElseGet(() -> {
+                    // Fallback: si la pista fue renombrada y llega el nombre actual en el body,
+                    // intentamos localizarla por ese nombre para evitar un 404 falso.
+                    if (court.getName() != null && !court.getName().isBlank()) {
+                        return courtRepository.buscarPorNombre(court.getName())
+                                .orElseThrow(() -> new CourtNotFoundException("Pista no encontrada con nombre: " + name));
+                    }
+                    throw new CourtNotFoundException("Pista no encontrada con nombre: " + name);
+                });
 
         // Actualizar campos solo si no son null o blank
         if (court.getName() != null && !court.getName().isBlank()) {

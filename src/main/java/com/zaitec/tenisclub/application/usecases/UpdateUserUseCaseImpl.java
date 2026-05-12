@@ -35,7 +35,7 @@ public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
         }
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            if (!request.getName().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+$")) {
+            if (!request.getName().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
                 throw new UserBadRequest("El nombre no es válido");
             }
             user.setName(request.getName());
