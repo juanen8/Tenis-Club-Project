@@ -23,7 +23,7 @@ public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
     @Override
     public User updateUser(String email, UpdateUserRequestDTO request) {
         User user = userRepository.buscarPorEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("No existe"));
+                .orElseThrow(() -> new UserNotFoundException("No existe el usuario con email: " + email));
 
         if (request == null || (
                 (request.getName() == null || request.getName().isBlank()) &&
@@ -36,14 +36,14 @@ public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
 
         if (request.getName() != null && !request.getName().isBlank()) {
             if (!request.getName().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
-                throw new UserBadRequest("El nombre no es válido");
+                throw new UserBadRequest("El nombre solo puede contener letras y espacios entre palabras");
             }
             user.setName(request.getName());
         }
 
         if (request.getSurname() != null && !request.getSurname().isBlank()) {
             if (!request.getSurname().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
-                throw new UserBadRequest("El apellido no es válido");
+                throw new UserBadRequest("El apellido solo puede contener letras, espacios entre palabras y guiones");
             }
             user.setSurname(request.getSurname());
         }

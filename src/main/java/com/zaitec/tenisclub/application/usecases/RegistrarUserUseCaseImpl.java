@@ -53,8 +53,8 @@ public class RegistrarUserUseCaseImpl implements RegistrarUserUseCase {
             throw new UserBadRequest("El apellido es obligatorio");
         }
 
-        if (!user.getName().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+$")) {
-            throw new UserBadRequest("El nombre solo puede contener letras");
+        if (!user.getName().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
+            throw new UserBadRequest("El nombre solo puede contener letras y espacios entre palabras");
         }
 
         if (!user.getSurname().matches("^[A-Za-zÁÉÍÓÚáéíóúÑñ]+(?:[ -][A-Za-zÁÉÍÓÚáéíóúÑñ]+)*$")) {
