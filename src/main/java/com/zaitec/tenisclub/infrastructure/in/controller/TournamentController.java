@@ -5,6 +5,7 @@ import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.model.TournamentStatus;
 import com.zaitec.tenisclub.dominio.model.TournamentType;
 import com.zaitec.tenisclub.dominio.ports.in.CreateTournamentUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.DeleteTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateMatchUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateTournamentUseCase;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.TournamentRequestDTO;
@@ -19,6 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -37,13 +39,16 @@ public class TournamentController {
     private final CreateTournamentUseCase createTournamentUseCase;
     private final UpdateTournamentUseCase updateTournamentUseCase;
     private final UpdateMatchUseCase updateMatchUseCase;
+    private final DeleteTournamentUseCase deleteTournamentUseCase;
 
     public TournamentController(CreateTournamentUseCase createTournamentUseCase,
                                 UpdateTournamentUseCase updateTournamentUseCase,
-                                UpdateMatchUseCase updateMatchUseCase) {
+                                UpdateMatchUseCase updateMatchUseCase,
+                                DeleteTournamentUseCase deleteTournamentUseCase) {
         this.createTournamentUseCase = createTournamentUseCase;
         this.updateTournamentUseCase = updateTournamentUseCase;
         this.updateMatchUseCase = updateMatchUseCase;
+        this.deleteTournamentUseCase = deleteTournamentUseCase;
     }
 
     @PostMapping
@@ -154,5 +159,18 @@ public class TournamentController {
                 tournament.getPrizes(),
                 tournament.getStatus() != null ? tournament.getStatus().name() : null
         );
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar un torneo")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Torneo eliminado"),
+            @ApiResponse(responseCode = "401", description = "No autenticado"),
+            @ApiResponse(responseCode = "403", description = "Solo ADMIN puede eliminar torneos"),
+            @ApiResponse(responseCode = "404", description = "Torneo no encontrado")
+    })
+    public ResponseEntity<Void> deleteTournament(@PathVariable String id) {
+        deleteTournamentUseCase.deleteTournament(id);
+        return ResponseEntity.noContent().build();
     }
 }
