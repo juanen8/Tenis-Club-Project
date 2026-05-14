@@ -29,17 +29,8 @@ private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // 
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());// Genera la clave de firma a partir de la cadena secreta
     }
 
-    public String generateToken(String email) {
-        return Jwts.builder()
-                .setSubject(email) // Establece el sujeto del token (en este caso, el email del usuario)
-                .setIssuedAt(new Date()) // Establece la fecha de emisión del token
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // Establece la fecha de expiración del token
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256) // Firma el token con la clave secreta y el algoritmo HS256
-                .compact(); // Compila el token en una cadena compacta
-          
-    }
-        //CALENDARIO
-    public String generateToken(String email, String role) { // Sobrecarga del método para incluir el rol del usuario en el token
+        
+    public String generateToken(String email, String role) { // Método para generar un token JWT para un usuario autenticado, incluyendo su email y rol 
         return Jwts.builder() // Construye el token JWT 
                 .setSubject(email) // Establece el sujeto del token (en este caso, el email del usuario)
                 .claim("role", role) // Agrega una reclamación personalizada al token para incluir el rol del usuario
