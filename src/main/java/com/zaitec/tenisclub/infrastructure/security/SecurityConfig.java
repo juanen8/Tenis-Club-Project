@@ -69,6 +69,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")//Put se usa para actualizar recursos completos, en este caso una pista completa.
                         .requestMatchers(HttpMethod.DELETE, "/api/pistas/**").hasRole("ADMIN")
 
+                        // Solo los usuarios con rol ADMIN pueden crear, actualizar o eliminar torneos.
+                        .requestMatchers(HttpMethod.POST, "/api/tournaments", "/api/tournaments/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tournaments/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/tournaments/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/tournaments/").hasRole("ADMIN")
+                        
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

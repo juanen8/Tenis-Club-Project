@@ -15,6 +15,9 @@ import com.zaitec.tenisclub.dominio.exception.CourtNotFoundException;
 import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
+import com.zaitec.tenisclub.dominio.exception.MatchNotFoundException;
+import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
+import com.zaitec.tenisclub.dominio.exception.TournamentNotFoundException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
 import com.zaitec.tenisclub.dominio.exception.UserForbiddenException;
@@ -176,5 +179,35 @@ public class GlobalExceptionHandler {
                 "Error interno procesando la solicitud"
         );
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(TournamentNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentNotFound(TournamentNotFoundException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(TournamentBadRequestException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentBadRequest(TournamentBadRequestException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MatchNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMatchNotFound(MatchNotFoundException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 }
