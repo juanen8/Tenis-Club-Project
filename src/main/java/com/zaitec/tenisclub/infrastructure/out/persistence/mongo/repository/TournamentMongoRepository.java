@@ -1,6 +1,5 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -11,6 +10,4 @@ public interface TournamentMongoRepository extends MongoRepository<TournamentDoc
     Optional<TournamentDocument> findByEmailParticipant(String emailParticipant);
         void deleteByEmailParticipant(String emailParticipant);
         boolean existsByEmailParticipant(String emailParticipant);
-    @Override
-        List<TournamentDocument> findAll();
 }

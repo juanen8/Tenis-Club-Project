@@ -1,6 +1,7 @@
 package com.zaitec.tenisclub.dominio.ports.out;
 
 import com.zaitec.tenisclub.dominio.model.Tournament;
+
 import java.util.Optional;
 
 public interface TournamentRepository {
