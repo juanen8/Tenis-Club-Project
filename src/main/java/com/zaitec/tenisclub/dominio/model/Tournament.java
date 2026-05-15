@@ -20,7 +20,7 @@ public class Tournament {
     private TournamentType type;
     private List<Match> matches;
     private List<String> participants;
-    private String emailParticipant;
+    private String emailParticipant; // Al tener lista de participantes, esto no se si tendría lógica
     private List<String> prizes;
     private TournamentStatus status; 
 

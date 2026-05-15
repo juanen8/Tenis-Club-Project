@@ -1,5 +1,6 @@
 package com.zaitec.tenisclub.infrastructure.in.controller.handler;
 
+import com.zaitec.tenisclub.dominio.exception.*;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -8,20 +9,6 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
-import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
-import com.zaitec.tenisclub.dominio.exception.CourtAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.CourtNotFoundException;
-import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
-import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
-import com.zaitec.tenisclub.dominio.exception.LoginUserException;
-import com.zaitec.tenisclub.dominio.exception.MatchNotFoundException;
-import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
-import com.zaitec.tenisclub.dominio.exception.TournamentNotFoundException;
-import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
-import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
-import com.zaitec.tenisclub.dominio.exception.UserForbiddenException;
-import com.zaitec.tenisclub.dominio.exception.UserNotFoundException;
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.ErrorResponseDTO;
 
 @RestControllerAdvice
@@ -209,5 +196,15 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(TournamentJoinException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentJoin(TournamentJoinException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }
