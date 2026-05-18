@@ -349,6 +349,10 @@ components:
         id:
           type: string
           example: "m1"
+        courtName:
+          type: string
+          nullable: true
+          example: "Pista Central"
         player1:
           type: string
           example: "Jugador A"

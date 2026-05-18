@@ -13,6 +13,7 @@ No tiene @Document porque se embebe en el array de matches del torneo.*/
 @AllArgsConstructor
 public class MatchDocument {
     private String id;
+    private String courtName;
     private String player1;
     private String player2;
     private Integer scorePlayer1;

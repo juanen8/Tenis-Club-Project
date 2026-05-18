@@ -10,6 +10,7 @@ Contiene la información de los jugadores, el marcador y la lógica de bracket.*
 @AllArgsConstructor
 public class Match {
     private String id;
+    private String courtName;
     private String player1;
     private String player2;
     private Integer scorePlayer1;
