@@ -11,6 +11,7 @@ public interface TournamentMongoRepository extends MongoRepository<TournamentDoc
     Optional<TournamentDocument> findByEmailParticipant(String emailParticipant);
         void deleteByEmailParticipant(String emailParticipant);
         boolean existsByEmailParticipant(String emailParticipant);
+
     @Override
         List<TournamentDocument> findAll();
 }

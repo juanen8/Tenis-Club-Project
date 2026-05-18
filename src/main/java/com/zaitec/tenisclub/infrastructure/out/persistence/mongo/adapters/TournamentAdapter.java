@@ -61,4 +61,5 @@ public class TournamentAdapter implements TournamentRepository {
     public void update(Tournament tournament) {
         tournamentMongoRepository.save(mapper.toDocument(tournament));
     }
+
 }

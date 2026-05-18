@@ -5,12 +5,9 @@ import com.zaitec.tenisclub.dominio.exception.TournamentNotFoundException;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.ports.in.JoinTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.TournamentRepository;
-import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.expression.spel.ast.NullLiteral;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
-import java.util.List;
+
 
 @Service
 public class JoinTournamentUseCaseImpl implements JoinTournamentUseCase {

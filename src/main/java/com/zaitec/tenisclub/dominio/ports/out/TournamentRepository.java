@@ -11,6 +11,5 @@ public interface TournamentRepository {
     Optional<Tournament> findByEmailParticipant(String emailParticipant);
     void deleteByEmailParticipant(String emailParticipant);
     boolean existsByEmailParticipant(String emailParticipant);
-    Tournament join(String tournamentId, String userEmail); // Apuntarse a torneo
 
 }
