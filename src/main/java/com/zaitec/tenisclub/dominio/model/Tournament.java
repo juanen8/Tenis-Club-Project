@@ -10,34 +10,44 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-// Entidad de dominio del torneo con configuracion de inscripcion y estado de ejecucion.
+// Entidad de dominio del torneo con configuracion de inscripcion y estado de
+// ejecucion.
 public class Tournament {
     private String id;
     private String name;
     private String location;
+    // Location se mapea a courtName en Mongo para mantener consistencia con el
+    // modelo de dominio.
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private LocalDateTime registrationDeadline;
+    // Para simplificar la gestion de inscripciones,
+    // se asume que el torneo se cierra automaticamente
+    // al alcanzar el maximo de participantes.
     private Integer maxParticipants;
     private Integer minParticipants;
     private Boolean autoStartWhenMinReached;
+    // Configuracion para iniciar automaticamente al alcanzar el minimo de
+    // participantes.
     private TournamentType type;
     private List<Match> matches;
     private List<String> participants;
     private String emailParticipant;
     private List<String> prizes;
-    private TournamentStatus status; 
+    private TournamentStatus status;
 
     public boolean hasValidParticipantCount() {
-        // En eliminatoria directa exigimos potencia de 2 para construir el cuadro sin huecos.
+        // En eliminatoria directa exigimos potencia de 2 para construir el cuadro sin
+        // huecos.
         if (this.type == TournamentType.ELIMINATORY) {
             return maxParticipants > 0 && (maxParticipants & (maxParticipants - 1)) == 0;
         }
         return true;
-    }
+    } // Metodo auxiliar para validar que el maximo de participantes es una potencia
+      // de 2 en torneos eliminatorios.
 
     public int getParticipantCount() {
         // Metodo auxiliar para simplificar validaciones de minimos en casos de uso.
         return participants == null ? 0 : participants.size();
-    }
+    } // Metodo auxiliar para obtener el numero actual de participantes inscritos.
 }
