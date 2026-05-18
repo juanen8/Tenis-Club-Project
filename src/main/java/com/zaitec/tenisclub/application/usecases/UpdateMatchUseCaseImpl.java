@@ -1,16 +1,17 @@
 package com.zaitec.tenisclub.application.usecases;
 
-import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.zaitec.tenisclub.dominio.exception.MatchNotFoundException;
+import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.TournamentNotFoundException;
 import com.zaitec.tenisclub.dominio.model.Match;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.model.TournamentStatus;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateMatchUseCase;
 import com.zaitec.tenisclub.dominio.ports.out.TournamentRepository;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class UpdateMatchUseCaseImpl implements UpdateMatchUseCase {
@@ -24,13 +25,22 @@ public class UpdateMatchUseCaseImpl implements UpdateMatchUseCase {
     @Override
     public Tournament updateMatch(String tournamentId, String matchId,
                                   Integer scorePlayer1, Integer scorePlayer2) {
+        // 1) Validaciones de entrada del marcador.
         if (scorePlayer1 == null || scorePlayer2 == null) {
             throw new TournamentBadRequestException("Debes indicar los dos marcadores del partido.");
+        }
+
+        if (scorePlayer1 < 0 || scorePlayer2 < 0) {
+            throw new TournamentBadRequestException("Los marcadores no pueden ser negativos.");
         }
 
         Tournament tournament = tournamentRepository.findById(tournamentId);
         if (tournament == null) {
             throw new TournamentNotFoundException("Torneo con id '" + tournamentId + "' no encontrado.");
+        }
+
+        if (tournament.getStatus() != TournamentStatus.IN_PROGRESS) {
+            throw new TournamentBadRequestException("Solo se puede registrar marcador en torneos en curso.");
         }
 
         List<Match> matches = tournament.getMatches();
@@ -45,6 +55,15 @@ public class UpdateMatchUseCaseImpl implements UpdateMatchUseCase {
                 .orElseThrow(() -> new MatchNotFoundException(
                         "Partido con id '" + matchId + "' no encontrado en el torneo."));
 
+        if (target.getPlayer1() == null || target.getPlayer2() == null) {
+            throw new TournamentBadRequestException("El partido aun no tiene ambos jugadores asignados.");
+        }
+
+        if (scorePlayer1.equals(scorePlayer2)) {
+            throw new TournamentBadRequestException("En eliminatoria no se permiten empates en el resultado final.");
+        }
+
+        // 2) Persistimos resultado del partido actual.
         target.setScorePlayer1(scorePlayer1);
         target.setScorePlayer2(scorePlayer2);
 
@@ -71,6 +90,7 @@ public class UpdateMatchUseCaseImpl implements UpdateMatchUseCase {
             tournament.setStatus(TournamentStatus.FINISHED);
         }
 
+        // 3) Se guarda el torneo completo porque los partidos son embebidos.
         tournamentRepository.update(tournament);
         return tournament;
     }

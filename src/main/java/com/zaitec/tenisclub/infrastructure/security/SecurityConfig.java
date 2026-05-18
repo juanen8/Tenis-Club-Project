@@ -23,6 +23,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // Configuracion stateless con JWT: sin sesion de servidor y con reglas por ruta.
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
@@ -69,11 +70,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")//Put se usa para actualizar recursos completos, en este caso una pista completa.
                         .requestMatchers(HttpMethod.DELETE, "/api/pistas/**").hasRole("ADMIN")
 
-                        // Solo los usuarios con rol ADMIN pueden crear, actualizar o eliminar torneos.
+                        // Endpoints administrativos de torneos (CRUD + acciones de ciclo de vida).
                         .requestMatchers(HttpMethod.POST, "/api/tournaments", "/api/tournaments/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/tournaments/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/tournaments/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/tournaments/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,
+                            "/api/tournaments/*/registration/close",
+                            "/api/tournaments/*/start",
+                            "/api/tournaments/*/bracket/generate").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tournaments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/tournaments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/tournaments/**").hasRole("ADMIN")
                         
                         .anyRequest().authenticated()
                 )

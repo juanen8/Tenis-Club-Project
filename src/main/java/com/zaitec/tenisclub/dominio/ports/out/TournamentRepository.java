@@ -1,14 +1,22 @@
 package com.zaitec.tenisclub.dominio.ports.out;
 
-import com.zaitec.tenisclub.dominio.model.Tournament;
-
+import java.util.List;
 import java.util.Optional;
 
+import com.zaitec.tenisclub.dominio.model.Tournament;
+
 public interface TournamentRepository {
-    Tournament save(Tournament tournament);// Guarda un torneo en el repositorio
-    Tournament findById(String id);// Busca un torneo por su ID
-    void deleteById(String id);// Elimina un torneo por su ID
+    // Persiste un torneo nuevo.
+    Tournament save(Tournament tournament);
+    // Recupera un torneo por identificador.
+    Tournament findById(String id);
+    // Elimina un torneo por identificador.
+    void deleteById(String id);
+    // Actualiza el torneo completo (documento embebido en Mongo).
     void update(Tournament tournament);
+    // Lista completa, usada por procesos automaticos de ciclo de vida.
+    List<Tournament> findAll();
+    // Operaciones heredadas del flujo previo por email de participante.
     Optional<Tournament> findByEmailParticipant(String emailParticipant);
     void deleteByEmailParticipant(String emailParticipant);
     boolean existsByEmailParticipant(String emailParticipant);
