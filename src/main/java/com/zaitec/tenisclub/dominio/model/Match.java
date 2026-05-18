@@ -1,6 +1,8 @@
 package com.zaitec.tenisclub.dominio.model;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /* 
 Representa un partido dentro de un torneo.
@@ -10,9 +12,9 @@ Contiene la información de los jugadores, el marcador y la lógica de bracket.*
 @AllArgsConstructor
 public class Match {
     private String id;
-    private String courtName;
     private String player1;
     private String player2;
+    private String courtName;
     private Integer scorePlayer1;
     private Integer scorePlayer2;
     private String winner;
