@@ -4,10 +4,7 @@ import com.zaitec.tenisclub.dominio.model.Match;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.model.TournamentStatus;
 import com.zaitec.tenisclub.dominio.model.TournamentType;
-import com.zaitec.tenisclub.dominio.ports.in.CreateTournamentUseCase;
-import com.zaitec.tenisclub.dominio.ports.in.DeleteTournamentUseCase;
-import com.zaitec.tenisclub.dominio.ports.in.UpdateMatchUseCase;
-import com.zaitec.tenisclub.dominio.ports.in.UpdateTournamentUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.*;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.TournamentRequestDTO;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.UpdateMatchRequestDTO;
 import com.zaitec.tenisclub.infrastructure.in.controller.dto.UpdateTournamentRequestDTO;
@@ -28,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -40,15 +38,18 @@ public class TournamentController {
     private final UpdateTournamentUseCase updateTournamentUseCase;
     private final UpdateMatchUseCase updateMatchUseCase;
     private final DeleteTournamentUseCase deleteTournamentUseCase;
+    private final JoinTournamentUseCase joinTournamentUseCase;
 
     public TournamentController(CreateTournamentUseCase createTournamentUseCase,
                                 UpdateTournamentUseCase updateTournamentUseCase,
                                 UpdateMatchUseCase updateMatchUseCase,
-                                DeleteTournamentUseCase deleteTournamentUseCase) {
+                                DeleteTournamentUseCase deleteTournamentUseCase,
+                                JoinTournamentUseCase joinTournamentUseCase) {
         this.createTournamentUseCase = createTournamentUseCase;
         this.updateTournamentUseCase = updateTournamentUseCase;
         this.updateMatchUseCase = updateMatchUseCase;
         this.deleteTournamentUseCase = deleteTournamentUseCase;
+        this.joinTournamentUseCase = joinTournamentUseCase;
     }
 
     @PostMapping
@@ -172,5 +173,23 @@ public class TournamentController {
     public ResponseEntity<Void> deleteTournament(@PathVariable String id) {
         deleteTournamentUseCase.deleteTournament(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/join")
+    @Operation(summary = "Inscribirse en un torneo (Socio)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Inscripción realizada"),
+            @ApiResponse(responseCode = "401", description = "No autentificado"),
+            @ApiResponse(responseCode = "404", description = "Torneo no encontrado"),
+            @ApiResponse(responseCode = "409", description = "Torneo lleno")
+
+    })
+    public ResponseEntity<TournamentResponseDTO> joinTournament(@PathVariable String id, Principal principal) {
+        // El email del usuario se obtiene del token de autenticación
+        String userEmail = principal.getName();
+        //Ejecutamos la lógica para comprobar la posible inscripción
+        Tournament tournament = joinTournamentUseCase.join(id, userEmail);
+
+        return ResponseEntity.ok(toResponse(tournament));
     }
 }
