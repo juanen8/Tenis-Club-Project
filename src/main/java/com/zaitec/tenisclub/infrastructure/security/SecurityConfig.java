@@ -42,7 +42,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
-                                "/webjars/**"
+                            "/webjars/**",
+                            "/error"
                         ).permitAll()
                         
                         // Permitimos el login sin autenticación previa para obtener el JWT.

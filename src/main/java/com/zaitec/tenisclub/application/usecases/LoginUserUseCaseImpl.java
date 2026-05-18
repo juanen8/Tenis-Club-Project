@@ -39,6 +39,6 @@ public class LoginUserUseCaseImpl implements LoginUserUseCase {
     }
     public String generateToken(User user) {
         //Generamos un token JWT para el usuario autenticado utilizando el servicio de JWT
-        return jwtService.generateToken(user.getEmail());
+        return jwtService.generateToken(user.getEmail(), user.getRole()); // Incluimos el rol del usuario en el token para futuras autorizaciones
     }
 }
