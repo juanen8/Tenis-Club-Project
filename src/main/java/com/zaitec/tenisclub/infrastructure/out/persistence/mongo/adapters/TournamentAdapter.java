@@ -1,10 +1,13 @@
 package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 
+import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.TournamentDocument;
 import org.springframework.stereotype.Component;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.ports.out.TournamentRepository;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.mappers.TournamentMapper;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.TournamentMongoRepository;
+
+import java.util.List;
 import java.util.Optional;
 
 
@@ -61,5 +64,16 @@ public class TournamentAdapter implements TournamentRepository {
     public void update(Tournament tournament) {
         tournamentMongoRepository.save(mapper.toDocument(tournament));
     }
+    @Override
+    public List<Tournament> findByParticipantEmail(String email) {
+        // Buscamos los documentos técnicos en MongoDB donde el email esté dentro de la lista 'participants'
+        //Los transformamos a objetos de Dominio usando tu mapper
+        return tournamentMongoRepository.findByParticipantsContaining(email)
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+
 
 }

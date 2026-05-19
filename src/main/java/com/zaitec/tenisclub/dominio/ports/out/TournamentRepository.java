@@ -1,6 +1,8 @@
 package com.zaitec.tenisclub.dominio.ports.out;
 
 import com.zaitec.tenisclub.dominio.model.Tournament;
+
+import java.util.List;
 import java.util.Optional;
 
 public interface TournamentRepository {
@@ -12,4 +14,6 @@ public interface TournamentRepository {
     void deleteByEmailParticipant(String emailParticipant);
     boolean existsByEmailParticipant(String emailParticipant);
 
+    // Buscar todos los torneos de socio
+    List<Tournament> findByParticipantEmail(String email);
 }
