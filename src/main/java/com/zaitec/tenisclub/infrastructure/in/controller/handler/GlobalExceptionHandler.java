@@ -18,6 +18,8 @@ import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.MatchNotFoundException;
 import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.TournamentConflictException;
+import com.zaitec.tenisclub.dominio.exception.TournamentJoinException;
+import com.zaitec.tenisclub.dominio.exception.TournamentLeaveException;
 import com.zaitec.tenisclub.dominio.exception.TournamentNotFoundException;
 import com.zaitec.tenisclub.dominio.exception.UserAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.UserBadRequest;
@@ -220,5 +222,25 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(TournamentJoinException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentJoin(TournamentJoinException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(TournamentLeaveException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentLeave(TournamentLeaveException ex){
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }

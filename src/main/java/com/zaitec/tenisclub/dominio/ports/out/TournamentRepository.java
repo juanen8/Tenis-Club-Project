@@ -20,4 +20,7 @@ public interface TournamentRepository {
     Optional<Tournament> findByEmailParticipant(String emailParticipant);
     void deleteByEmailParticipant(String emailParticipant);
     boolean existsByEmailParticipant(String emailParticipant);
+
+    // Buscar todos los torneos de socio
+    List<Tournament> findByParticipantEmail(String email);
 }

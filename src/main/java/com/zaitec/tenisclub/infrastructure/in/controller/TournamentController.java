@@ -1,10 +1,13 @@
 package com.zaitec.tenisclub.infrastructure.in.controller;
 
+
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +24,9 @@ import com.zaitec.tenisclub.dominio.ports.in.CloseTournamentRegistrationUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.CreateTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.DeleteTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.GenerateTournamentBracketUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.GetUserTournamentUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.JoinTournamentUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.LeaveTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.StartTournamentUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateMatchUseCase;
 import com.zaitec.tenisclub.dominio.ports.in.UpdateTournamentUseCase;
@@ -49,6 +55,9 @@ public class TournamentController {
     private final StartTournamentUseCase startTournamentUseCase;
     private final GenerateTournamentBracketUseCase generateTournamentBracketUseCase;
     private final DeleteTournamentUseCase deleteTournamentUseCase;
+    private final JoinTournamentUseCase joinTournamentUseCase;
+    private final LeaveTournamentUseCase leaveTournamentUseCase;
+    private final GetUserTournamentUseCase getUserTournamentUseCase;
 
     public TournamentController(CreateTournamentUseCase createTournamentUseCase,
                                 UpdateTournamentUseCase updateTournamentUseCase,
@@ -56,7 +65,10 @@ public class TournamentController {
                                 CloseTournamentRegistrationUseCase closeTournamentRegistrationUseCase,
                                 StartTournamentUseCase startTournamentUseCase,
                                 GenerateTournamentBracketUseCase generateTournamentBracketUseCase,
-                                DeleteTournamentUseCase deleteTournamentUseCase) {
+                                DeleteTournamentUseCase deleteTournamentUseCase,
+                                JoinTournamentUseCase joinTournamentUseCase,
+                                LeaveTournamentUseCase leaveTournamentUseCase,
+                                GetUserTournamentUseCase getUserTournamentUseCase) {
         this.createTournamentUseCase = createTournamentUseCase;
         this.updateTournamentUseCase = updateTournamentUseCase;
         this.updateMatchUseCase = updateMatchUseCase;
@@ -64,6 +76,9 @@ public class TournamentController {
         this.startTournamentUseCase = startTournamentUseCase;
         this.generateTournamentBracketUseCase = generateTournamentBracketUseCase;
         this.deleteTournamentUseCase = deleteTournamentUseCase;
+        this.joinTournamentUseCase = joinTournamentUseCase;
+        this.leaveTournamentUseCase = leaveTournamentUseCase;
+        this.getUserTournamentUseCase = getUserTournamentUseCase;
     }
 
     @PostMapping
@@ -247,4 +262,58 @@ public class TournamentController {
         deleteTournamentUseCase.deleteTournament(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{id}/join")
+    @Operation(summary = "Inscribirse en un torneo (Socio)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Inscripción realizada"),
+            @ApiResponse(responseCode = "401", description = "No autentificado"),
+            @ApiResponse(responseCode = "404", description = "Torneo no encontrado"),
+            @ApiResponse(responseCode = "409", description = "Torneo lleno")
+
+    })
+    public ResponseEntity<TournamentResponseDTO> joinTournament(@PathVariable String id, Principal principal) {
+        // El email del usuario se obtiene del token de autenticación
+        String userEmail = principal.getName();
+        //Ejecutamos la lógica para comprobar la posible inscripción
+        Tournament tournament = joinTournamentUseCase.join(id, userEmail);
+
+        return ResponseEntity.ok(toResponse(tournament));
+    }
+
+    @DeleteMapping("/{id}/leave")
+    @Operation(summary = "Darse de baja del torneo")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Baja realizada"),
+            @ApiResponse(responseCode = "401", description = "No autentificado"),
+            @ApiResponse(responseCode = "404", description = "Torneo no encontrado"),
+            @ApiResponse(responseCode = "400", description = "El usuario no está inscrito en el torneo")
+    })
+    public ResponseEntity<TournamentResponseDTO> leaveTournament(@PathVariable String id, Principal principal) {
+        // Sacamos el email del token de forma segura
+        String userEmail = principal.getName();
+        // Ejecutamos la lógica de baja del torneo, que validará que el usuario esté inscrito y que el torneo no haya comenzado
+        Tournament tournament = leaveTournamentUseCase.leave(id, userEmail);
+        // Devolvemos el torneo actualizado usando tu método toResponse
+        return ResponseEntity.ok(toResponse(tournament));
+    }
+
+    @GetMapping("/my-history")
+    @Operation(summary = "Ver historial de torneos")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Historial obtenido correctamente"),
+            @ApiResponse(responseCode = "401", description = "No autenticado")
+    })
+    public ResponseEntity<List<TournamentResponseDTO>> getUserTournamentHistory(Principal principal) {
+        // 1. Obtenemos el email del token (Seguridad)
+        String userEmail = principal.getName();
+        // 2. Obtenemos los torneos del dominio
+        List<Tournament> history = getUserTournamentUseCase.getUserTournaments(userEmail);
+        // 3. Convertimos a DTO usando
+        List<TournamentResponseDTO> response = history.stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(response);
+    }
+
 }

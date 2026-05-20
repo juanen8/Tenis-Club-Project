@@ -69,8 +69,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/pistas/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/pistas/**").hasRole("ADMIN")//Put se usa para actualizar recursos completos, en este caso una pista completa.
                         .requestMatchers(HttpMethod.DELETE, "/api/pistas/**").hasRole("ADMIN")
-
+                        
                         // Endpoints administrativos de torneos (CRUD + acciones de ciclo de vida).
+                        //Permitimos que tanto SOCIO como ADMIN puedan unirse a torneos
+                        .requestMatchers(HttpMethod.POST, "/api/tournaments/*/join").hasAnyRole("SOCIO", "ADMIN")
+                        //Permitimos que tanto SOCIO como ADMIN puedan abandonar torneos
+                        .requestMatchers(HttpMethod.DELETE, "/api/tournaments/*/leave").hasAnyRole("SOCIO", "ADMIN")
+                        //Permitimos que tanto SOCIO como ADMIN puedan ver su historial de torneos
+                        .requestMatchers(HttpMethod.GET, "/api/tournaments/my-history").hasAnyRole("SOCIO", "ADMIN")
+                        // Solo los usuarios con rol ADMIN pueden crear, actualizar o eliminar torneos.
                         .requestMatchers(HttpMethod.POST, "/api/tournaments", "/api/tournaments/").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST,
                             "/api/tournaments/*/registration/close",

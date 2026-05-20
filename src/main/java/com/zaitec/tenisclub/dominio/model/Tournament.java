@@ -32,10 +32,10 @@ public class Tournament {
     private TournamentType type;
     private List<Match> matches;
     private List<String> participants;
-    private String emailParticipant;
+    private String emailParticipant; // Al tener lista de participantes, esto no se si tendría lógica
     private List<String> prizes;
     private TournamentStatus status;
-
+    //Para cumplir con AC1 esta clase al crearla tendría que tener un nivel asignado
     public boolean hasValidParticipantCount() {
         // En eliminatoria directa exigimos potencia de 2 para construir el cuadro sin
         // huecos.

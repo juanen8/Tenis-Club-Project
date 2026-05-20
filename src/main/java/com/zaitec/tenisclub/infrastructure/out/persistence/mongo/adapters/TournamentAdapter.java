@@ -12,6 +12,7 @@ import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.Tour
 
 
 
+
 @Component
 // Adaptador hexagonal: traduce dominio <-> documento Mongo para torneos.
 public class TournamentAdapter implements TournamentRepository {
@@ -71,6 +72,14 @@ public class TournamentAdapter implements TournamentRepository {
     // Consulta global para procesos automáticos como el scheduler.
     public List<Tournament> findAll() {
         return tournamentMongoRepository.findAll()
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Tournament> findByParticipantEmail(String email) {
+        return tournamentMongoRepository.findByParticipantsContaining(email)
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
