@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,7 +20,6 @@ public class TournamentDocument {
     private String id;
     private String name;
     private String emailParticipant;
-    @Field("courtName")
     private String location;
     private LocalDateTime startDate;
     private LocalDateTime endDate;

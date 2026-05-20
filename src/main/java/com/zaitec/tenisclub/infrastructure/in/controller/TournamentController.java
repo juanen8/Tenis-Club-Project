@@ -40,6 +40,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/tournaments")
@@ -89,7 +90,7 @@ public class TournamentController {
             @ApiResponse(responseCode = "401", description = "No autenticado"),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN puede crear torneos")
     })
-    public ResponseEntity<TournamentResponseDTO> createTournament(@RequestBody TournamentRequestDTO request) {
+        public ResponseEntity<TournamentResponseDTO> createTournament(@Valid @RequestBody TournamentRequestDTO request) {
         // Construimos el agregado de dominio desde el DTO para centralizar validaciones en caso de uso.
         Tournament tournament = new Tournament(
                 null,

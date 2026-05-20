@@ -49,10 +49,10 @@ public class UpdateTournamentUseCaseImpl implements UpdateTournamentUseCase {
         if (updated.getRegistrationDeadline() != null) {
             tournament.setRegistrationDeadline(updated.getRegistrationDeadline());
         }
-        if (updated.getMaxParticipants() != null && updated.getMaxParticipants() > 0) {
+        if (updated.getMaxParticipants() != null && updated.getMaxParticipants() >= 32 && updated.getMaxParticipants() <= 64) {
             tournament.setMaxParticipants(updated.getMaxParticipants());
         }
-        if (updated.getMinParticipants() != null && updated.getMinParticipants() > 0) {
+        if (updated.getMinParticipants() != null && updated.getMinParticipants() >= 32) {
             tournament.setMinParticipants(updated.getMinParticipants());
         }
         if (updated.getAutoStartWhenMinReached() != null) {
@@ -64,6 +64,14 @@ public class UpdateTournamentUseCaseImpl implements UpdateTournamentUseCase {
                 && tournament.getMaxParticipants() != null
                 && tournament.getMinParticipants() > tournament.getMaxParticipants()) {
             throw new TournamentBadRequestException("El minimo de participantes no puede ser mayor que el maximo.");
+        }
+
+        if (tournament.getMinParticipants() != null && tournament.getMinParticipants() < 32) {
+            throw new TournamentBadRequestException("El número minimo de participantes debe ser al menos 32.");
+        }
+
+        if (tournament.getMaxParticipants() != null && (tournament.getMaxParticipants() < 32 || tournament.getMaxParticipants() > 64)) {
+            throw new TournamentBadRequestException("El número máximo de participantes debe estar entre 32 y 64.");
         }
 
         if (tournament.getRegistrationDeadline() != null

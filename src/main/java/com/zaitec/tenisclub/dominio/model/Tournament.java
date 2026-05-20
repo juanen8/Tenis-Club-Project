@@ -1,4 +1,6 @@
-package com.zaitec.tenisclub.dominio.model;
+package com.zaitec.tenisclub.dominio.model; // Modelo de dominio que representa un torneo de tenis.
+
+// Importaciones necesarias para el modelo de dominio del torneo.
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -6,6 +8,8 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+// Modelo de dominio que representa un torneo de tenis.
 
 @Data
 @NoArgsConstructor
@@ -27,20 +31,21 @@ public class Tournament {
     private Integer maxParticipants;
     private Integer minParticipants;
     private Boolean autoStartWhenMinReached;
-    // Configuracion para iniciar automaticamente al alcanzar el minimo de
-    // participantes.
     private TournamentType type;
     private List<Match> matches;
     private List<String> participants;
-    private String emailParticipant; // Al tener lista de participantes, esto no se si tendría lógica
+    private String emailParticipant;
     private List<String> prizes;
     private TournamentStatus status;
-    //Para cumplir con AC1 esta clase al crearla tendría que tener un nivel asignado
+
     public boolean hasValidParticipantCount() {
         // En eliminatoria directa exigimos potencia de 2 para construir el cuadro sin
         // huecos.
         if (this.type == TournamentType.ELIMINATORY) {
-            return maxParticipants > 0 && (maxParticipants & (maxParticipants - 1)) == 0;
+            return maxParticipants > 0 && (maxParticipants & (maxParticipants - 1)) == 0; // Verifica si maxParticipants
+                                                                                          // es una potencia de 2 (2, 4,
+                                                                                          // 8, 16, etc.) para un torneo
+                                                                                          // eliminatorio.
         }
         return true;
     } // Metodo auxiliar para validar que el maximo de participantes es una potencia

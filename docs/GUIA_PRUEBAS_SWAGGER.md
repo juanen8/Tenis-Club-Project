@@ -1,125 +1,314 @@
-# Guía de Pruebas Swagger - Administración de Torneos
+# Guía de Pruebas Swagger - TenisClub
 
-## Preparación Inicial
+## Objetivo
 
-### Paso 0: Arranque y Autenticación
+Esta guía te permite probar la aplicación paso a paso desde Swagger UI con ejemplos que puedes copiar y pegar directamente.
 
-```
-1. Abre terminal en carpeta del backend.
-2. Ejecuta: ./mvnw spring-boot:run
-3. Espera a que aparezca "Started TenisclubApplication in X seconds".
-4. Abre navegador: http://localhost:8080/swagger-ui/html
-5. Verifica que la UI de Swagger cargue correctamente.
-```
+## Antes de empezar
 
-### Paso 1: Login como ADMIN
+1. Arranca la aplicación con `./mvnw spring-boot:run`.
+2. Abre Swagger UI en `http://localhost:8080/swagger-ui/index.html`.
+3. Si no carga, prueba también `http://localhost:8080/swagger-ui.html`.
+4. Haz login y copia el token JWT para usar `Authorize`.
 
-```
-En Swagger, busca POST /api/user/auth/login
+## Autenticación
 
-Body:
-{
-  "email": "admin@tenis.com",
-  "password": "AdminPass123%"
-}
+### 1. Registrar un usuario
 
-Si no existe, primero haz:
-POST /api/user/api/v1/auth/register
+Endpoint: `POST /api/user/api/v1/auth/register`
 
 Body:
+
+```json
 {
   "name": "Admin",
-  "surname": "Sistemas",
+  "surname": "Sistema",
   "email": "admin@tenis.com",
   "password": "AdminPass123%",
   "phone": "+34600000000"
 }
-
-Luego haz login. Copia el token devuelto.
-
-En Swagger, pulsa botón "Authorize" arriba a la derecha.
-Pega en el campo: Bearer <tu_token_aqui>
-Pulsa Authorize.
 ```
 
----
+### 2. Hacer login
 
-## Batería de Pruebas
+Endpoint: `POST /api/user/auth/login`
 
-### SECCIÓN A: CREAR TORNEO (CASOS VÁLIDOS)
+Body:
 
-#### Prueba A1: Crear Torneo Eliminatorio Válido
-
-**Endpoint**: POST /api/tournaments
-
-**Rol**: ADMIN (verificado via Authorize)
-
-**Body**:
 ```json
 {
-  "name": "Torneo QA Mayo Semana 1",
+  "email": "admin@tenis.com",
+  "password": "AdminPass123%"
+}
+```
+
+Respuesta esperada: copia el token devuelto en `token`.
+
+### 3. Autorizar Swagger
+
+En el botón `Authorize`, pega:
+
+```text
+Bearer TU_TOKEN_AQUI
+```
+
+## Mapa rápido de la API actual
+
+### Usuarios
+
+- `POST /api/user/api/v1/auth/register`
+- `POST /api/user/auth/login`
+- `DELETE /api/user/socios/{id}`
+- `PUT /api/user/socios/{email}`
+
+### Pistas
+
+- `POST /api/pistas/pistas`
+- `GET /api/pistas/disponibilidad?date=2026-06-25`
+- `PUT /api/pistas/{name}`
+- `DELETE /api/pistas/{name}`
+
+### Reservas
+
+- `POST /api/auth/booking`
+- `GET /api/auth/getBooking`
+- `DELETE /api/auth/cancelBooking/{id}`
+
+### Torneos
+
+- `POST /api/tournaments`
+- `PUT /api/tournaments/{id}`
+- `PATCH /api/tournaments/{id}/matches/{mId}`
+- `POST /api/tournaments/{id}/registration/close`
+- `POST /api/tournaments/{id}/start`
+- `POST /api/tournaments/{id}/bracket/generate`
+- `GET /api/tournaments/{id}/bracket`
+- `POST /api/tournaments/{id}/join`
+- `DELETE /api/tournaments/{id}/leave`
+- `GET /api/tournaments/my-history`
+- `DELETE /api/tournaments/{id}`
+
+## Pruebas de Usuarios
+
+### U1. Registro de usuario
+
+Endpoint: `POST /api/user/api/v1/auth/register`
+
+Body:
+
+```json
+{
+  "name": "Maria",
+  "surname": "Lopez",
+  "email": "maria@tenis.com",
+  "password": "MariaPass123%",
+  "phone": "+34611111111"
+}
+```
+
+Esperado: `201 Created`.
+
+### U2. Login de usuario
+
+Endpoint: `POST /api/user/auth/login`
+
+Body:
+
+```json
+{
+  "email": "maria@tenis.com",
+  "password": "MariaPass123%"
+}
+```
+
+Esperado: `200 OK` y token JWT.
+
+### U3. Actualizar usuario
+
+Endpoint: `PUT /api/user/socios/maria@tenis.com`
+
+Body:
+
+```json
+{
+  "name": "Maria",
+  "surname": "Lopez Garcia",
+  "password": "MariaPass123%",
+  "phone": "+34622222222"
+}
+```
+
+Esperado: `200 OK`.
+
+### U4. Borrar usuario
+
+Endpoint: `DELETE /api/user/socios/{id}`
+
+Body:
+
+```json
+{
+  "password": "MariaPass123%"
+}
+```
+
+Esperado: `204 No Content`.
+
+## Pruebas de Pistas
+
+### P1. Crear pista
+
+Endpoint: `POST /api/pistas/pistas`
+
+Body:
+
+```json
+{
+  "name": "Pista Central",
+  "type": "HARD",
+  "courtNumber": 1
+}
+```
+
+Esperado: `201 Created`.
+
+### P2. Consultar disponibilidad
+
+Endpoint: `GET /api/pistas/disponibilidad?date=2026-06-25`
+
+Esperado: `200 OK` con el calendario por pista.
+
+### P3. Actualizar pista
+
+Endpoint: `PUT /api/pistas/Pista%20Central`
+
+Body:
+
+```json
+{
+  "name": "Pista Central Renovada",
+  "type": "HARD",
+  "courtNumber": "2"
+}
+```
+
+### P4. Eliminar pista
+
+Endpoint: `DELETE /api/pistas/Pista%20Central%20Renovada`
+
+Esperado: `204 No Content`.
+
+## Pruebas de Reservas
+
+### R1. Crear reserva
+
+Endpoint: `POST /api/auth/booking`
+
+Body:
+
+```json
+{
+  "courtName": "Pista Central",
+  "date": "2026-06-25",
+  "startTime": "14:00",
+  "endTime": "15:00"
+}
+```
+
+Esperado: `201 Created`.
+
+### R2. Ver mis reservas
+
+Endpoint: `GET /api/auth/getBooking`
+
+Esperado: `200 OK`.
+
+### R3. Cancelar reserva
+
+Endpoint: `DELETE /api/auth/cancelBooking/{id}`
+
+Esperado: `204 No Content`.
+
+## Pruebas de Torneos
+
+Esta es la parte más importante de la guía. Aquí puedes validar el ciclo completo del torneo.
+
+### Reglas que debe respetar el alta
+
+- `name`, `type`, `location`, `startDate`, `endDate`, `registrationDeadline`, `minParticipants` y `maxParticipants` son obligatorios.
+- `location` no puede estar vacío.
+- `startDate` debe ser al menos 48 horas posterior a la fecha actual.
+- `registrationDeadline` debe ser anterior o igual a `startDate`.
+- `endDate` es obligatorio y debe ser posterior o igual a `startDate`.
+- `minParticipants` debe ser como mínimo `2`.
+- `minParticipants` no puede ser mayor que `maxParticipants`.
+- Si el tipo es `ELIMINATORY`, `maxParticipants` debe ser potencia de 2.
+- Si `autoStartWhenMinReached` es `true`, `minParticipants` también debe ser potencia de 2.
+- El estado inicial lo fija la aplicación como `OPEN_REGISTRATION`.
+
+### T1. Crear torneo válido
+
+Endpoint: `POST /api/tournaments`
+
+Body listo para copiar:
+
+```json
+{
+  "name": "Torneo QA Mayo",
   "location": "Pista Central Club",
   "startDate": "2026-06-25T10:00:00",
   "endDate": "2026-06-30T18:00:00",
   "registrationDeadline": "2026-06-20T23:59:00",
-  "minParticipants": 8,
   "maxParticipants": 16,
+  "minParticipants": 8,
   "autoStartWhenMinReached": true,
   "type": "ELIMINATORIA",
-  "prizes": ["Trofeo 1er Lugar", "Medalla 2do Lugar", "Diploma 3er Lugar"]
+  "prizes": [
+    "Trofeo 1er puesto",
+    "Medalla 2do puesto",
+    "Diploma 3er puesto"
+  ]
 }
 ```
 
-**Esperado**: 
-- Status: **201 Created**
-- Body incluye:
-  - `id`: guardar este valor (será `{tournamentId}` en siguientes pruebas)
-  - `status`: "OPEN_REGISTRATION"
-  - `registrationDeadline`: "2026-06-20T23:59:00"
-  - `minParticipants`: 8
-  - `maxParticipants`: 16
-  - `autoStartWhenMinReached`: true
+Notas:
 
-**Validación**: ✅ / ❌
+- También puedes usar `ELIMINATORY` en `type`.
+- No envíes `status`: la aplicación lo asigna sola.
 
----
+Esperado:
 
-#### Prueba A2: Crear Torneo sin AutoStart
+- `201 Created`
+- `status = OPEN_REGISTRATION`
+- Guarda el `id` para el resto de pruebas.
 
-**Endpoint**: POST /api/tournaments
+### T2. Crear torneo con alias en castellano
 
-**Body**:
+Endpoint: `POST /api/tournaments`
+
+Body:
+
 ```json
 {
-  "name": "Torneo QA Mayo Semana 2",
+  "name": "Torneo Liga Verano",
   "location": "Pista Lateral",
-  "startDate": "2026-07-01T14:00:00",
-  "endDate": "2026-07-05T19:00:00",
-  "registrationDeadline": "2026-06-25T23:59:00",
-  "minParticipants": 4,
+  "startDate": "2026-07-10T09:00:00",
+  "endDate": "2026-07-15T18:00:00",
+  "registrationDeadline": "2026-07-05T23:59:00",
   "maxParticipants": 8,
+  "minParticipants": 4,
   "autoStartWhenMinReached": false,
   "type": "ELIMINATORIA",
   "prizes": ["Trofeo"]
 }
 ```
 
-**Esperado**: 
-- Status: **201 Created**
-- `autoStartWhenMinReached`: false
-- Permite que admin inicie manualmente sin autoarranque.
+### T3. Validación de fecha de inicio demasiado próxima
 
-**Validación**: ✅ / ❌
+Endpoint: `POST /api/tournaments`
 
----
+Body:
 
-### SECCIÓN B: VALIDACIONES DE CREACIÓN (ERRORES ESPERADOS 400)
-
-#### Prueba B1: StartDate Antes de 48 Horas
-
-**Endpoint**: POST /api/tournaments
-
-**Body** (modifica solo startDate):
 ```json
 {
   "name": "Torneo Inválido",
@@ -127,27 +316,20 @@ Pulsa Authorize.
   "startDate": "2026-05-18T15:00:00",
   "endDate": "2026-05-18T16:00:00",
   "registrationDeadline": "2026-05-18T14:00:00",
-  "minParticipants": 2,
   "maxParticipants": 2,
+  "minParticipants": 2,
   "autoStartWhenMinReached": false,
-  "type": "LIGUILLA",
+  "type": "ELIMINATORIA",
   "prizes": []
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "La fecha de inicio debe ser al menos 48 horas posterior a la fecha actual."
+Esperado: `400 Bad Request`.
 
-**Validación**: ✅ / ❌
+### T4. Validación de `registrationDeadline`
 
----
+Body:
 
-#### Prueba B2: RegistrationDeadline Posterior a StartDate
-
-**Endpoint**: POST /api/tournaments
-
-**Body**:
 ```json
 {
   "name": "Torneo Inválido",
@@ -155,27 +337,20 @@ Pulsa Authorize.
   "startDate": "2026-06-20T10:00:00",
   "endDate": "2026-06-25T18:00:00",
   "registrationDeadline": "2026-06-25T23:59:00",
+  "maxParticipants": 16,
   "minParticipants": 8,
-  "maxParticipants": 16,
   "autoStartWhenMinReached": true,
   "type": "ELIMINATORIA",
   "prizes": []
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "La fecha limite de inscripcion debe ser igual o anterior al inicio del torneo."
+Esperado: `400 Bad Request`.
 
-**Validación**: ✅ / ❌
+### T5. `minParticipants` mayor que `maxParticipants`
 
----
+Body:
 
-#### Prueba B3: MinParticipants > MaxParticipants
-
-**Endpoint**: POST /api/tournaments
-
-**Body**:
 ```json
 {
   "name": "Torneo Inválido",
@@ -183,27 +358,20 @@ Pulsa Authorize.
   "startDate": "2026-06-25T10:00:00",
   "endDate": "2026-06-30T18:00:00",
   "registrationDeadline": "2026-06-20T23:59:00",
-  "minParticipants": 32,
-  "maxParticipants": 16,
+  "maxParticipants": 8,
+  "minParticipants": 16,
   "autoStartWhenMinReached": true,
   "type": "ELIMINATORIA",
   "prizes": []
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "El minimo de participantes no puede ser mayor que el maximo."
+Esperado: `400 Bad Request`.
 
-**Validación**: ✅ / ❌
+### T6. `minParticipants` menor que 2
 
----
+Body:
 
-#### Prueba B4: MaxParticipants NO Potencia de 2 en ELIMINATORIA
-
-**Endpoint**: POST /api/tournaments
-
-**Body**:
 ```json
 {
   "name": "Torneo Inválido",
@@ -211,375 +379,141 @@ Pulsa Authorize.
   "startDate": "2026-06-25T10:00:00",
   "endDate": "2026-06-30T18:00:00",
   "registrationDeadline": "2026-06-20T23:59:00",
-  "minParticipants": 6,
-  "maxParticipants": 15,
+  "maxParticipants": 8,
+  "minParticipants": 1,
   "autoStartWhenMinReached": false,
   "type": "ELIMINATORIA",
   "prizes": []
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "Para torneos ELIMINATORY el número de participantes debe ser potencia de 2 (8, 16, 32...)."
+Esperado: `400 Bad Request`.
 
-**Validación**: ✅ / ❌
+### T7. Actualizar torneo
 
----
+Endpoint: `PUT /api/tournaments/{id}`
 
-#### Prueba B5: AutoStartWhenMinReached=true pero MinParticipants NO Potencia de 2
+Body parcial:
 
-**Endpoint**: POST /api/tournaments
-
-**Body**:
 ```json
 {
-  "name": "Torneo Inválido",
-  "location": "Club",
-  "startDate": "2026-06-25T10:00:00",
-  "endDate": "2026-06-30T18:00:00",
-  "registrationDeadline": "2026-06-20T23:59:00",
-  "minParticipants": 7,
+  "location": "Pista Principal",
   "maxParticipants": 16,
-  "autoStartWhenMinReached": true,
-  "type": "ELIMINATORIA",
-  "prizes": []
+  "minParticipants": 8,
+  "autoStartWhenMinReached": true
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "Si activas autoarranque por minimo, el minimo de participantes debe ser potencia de 2."
+Notas:
 
-**Validación**: ✅ / ❌
+- Solo actualiza los campos que envíes.
+- No envíes `status`.
 
----
+### T8. Cerrar inscripción
 
-### SECCIÓN C: CERRAR INSCRIPCIÓN
+Endpoint: `POST /api/tournaments/{id}/registration/close`
 
-Usar `{tournamentId}` del torneo creado en A1.
+Sin body.
 
-#### Prueba C1: Cerrar Inscripción en Estado Válido
+Esperado:
 
-**Endpoint**: POST /api/tournaments/{tournamentId}/registration/close
+- `200 OK`
+- `status = REGISTRATION_CLOSED`
 
-**Parámetro**: Reemplaza {tournamentId} con el ID guardado de A1.
+### T9. Iniciar torneo
 
-**Body**: Vacío (sin body)
+Endpoint: `POST /api/tournaments/{id}/start`
 
-**Esperado**: 
-- Status: **200 OK**
-- Respuesta contiene:
-  - `status`: "REGISTRATION_CLOSED"
-  - Resto de campos del torneo intactos.
+Sin body.
 
-**Validación**: ✅ / ❌
+Esperado:
 
----
+- `200 OK`
+- `status = IN_PROGRESS`
 
-#### Prueba C2: Cerrar Inscripción Sobre Estado Inválido
+### T10. Generar bracket
 
-**Endpoint**: POST /api/tournaments/{tournamentId}/registration/close
+Endpoint: `POST /api/tournaments/{id}/bracket/generate`
 
-**Nota**: Ejecuta sobre el **mismo tournamentId** de C1 (ya está cerrado).
+Sin body.
 
-**Esperado**: 
-- Status: **409 Conflict**
-- Mensaje: "Solo se puede cerrar la inscripcion cuando el torneo esta en OPEN_REGISTRATION."
+Esperado:
 
-**Validación**: ✅ / ❌
+- `200 OK` si ya hay suficientes participantes.
+- `400 Bad Request` si faltan participantes.
 
----
+### T11. Ver bracket del torneo
 
-### SECCIÓN D: GENERAR EMPAREJAMIENTOS
+Endpoint: `GET /api/tournaments/{id}/bracket`
 
-Usar un torneo nuevo que NO haya iniciado aún. Si necesitas, crea otro con A2.
+Esperado: `200 OK` con el cuadro completo del torneo.
 
-#### Prueba D1: Generar Bracket sin Participantes
+### T12. Registrar marcador de un partido
 
-**Endpoint**: POST /api/tournaments/{tournamentId}/bracket/generate
+Endpoint: `PATCH /api/tournaments/{id}/matches/{mId}`
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "Se necesitan al menos 2 participantes para generar emparejamientos."
+Body:
 
-**Validación**: ✅ / ❌
-
-**Nota**: Cuando vuestros compañeros implementen inscripción, este endpoint devolverá 200 OK con el cuadro generado.
-
----
-
-#### Prueba D2: Generar Bracket sobre Torneo Inexistente
-
-**Endpoint**: POST /api/tournaments/ID_FALSO/bracket/generate
-
-**Esperado**: 
-- Status: **404 Not Found**
-- Mensaje: "Torneo con id 'ID_FALSO' no encontrado."
-
-**Validación**: ✅ / ❌
-
----
-
-### SECCIÓN E: INICIAR TORNEO
-
-#### Prueba E1: Iniciar Torneo sin Mínimo de Participantes
-
-**Endpoint**: POST /api/tournaments/{tournamentId}/start
-
-(Usar un torneo que tiene 0 participantes, por ejemplo el de A1 o A2)
-
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "No se puede iniciar el torneo: no se alcanzo el minimo de participantes."
-
-**Validación**: ✅ / ❌
-
-**Nota**: Cuando implementen inscripción y al menos 8 usuarios se unan, este endpoint devolverá 200 OK y pasará torneo a IN_PROGRESS.
-
----
-
-#### Prueba E2: Iniciar Torneo Inexistente
-
-**Endpoint**: POST /api/tournaments/ID_FALSO/start
-
-**Esperado**: 
-- Status: **404 Not Found**
-- Mensaje: "Torneo con id 'ID_FALSO' no encontrado."
-
-**Validación**: ✅ / ❌
-
----
-
-### SECCIÓN F: REGISTRAR MARCADOR
-
-#### Prueba F1: Registrar Marcador en Torneo No IN_PROGRESS
-
-**Endpoint**: PATCH /api/tournaments/{tournamentId}/matches/match_id_cualquiera
-
-**Body**:
 ```json
 {
   "scorePlayer1": 6,
-  "scorePlayer2": 4
+  "scorePlayer2": 3
 }
 ```
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "Solo se puede registrar marcador en torneos en curso."
+Esperado: `200 OK`.
 
-**Validación**: ✅ / ❌
+### T13. Unirse al torneo
 
----
+Endpoint: `POST /api/tournaments/{id}/join`
 
-#### Prueba F2: Registrar Marcador con Score Negativo
+Sin body.
 
-**Endpoint**: PATCH /api/tournaments/{tournamentId}/matches/match_cualquiera
+Esperado:
 
-**Body**:
-```json
-{
-  "scorePlayer1": -1,
-  "scorePlayer2": 4
-}
-```
+- `200 OK`
+- El usuario autenticado queda añadido como participante.
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "Los marcadores no pueden ser negativos."
+### T14. Abandonar el torneo
 
-**Validación**: ✅ / ❌
+Endpoint: `DELETE /api/tournaments/{id}/leave`
 
----
+Sin body.
 
-#### Prueba F3: Registrar Marcador con Empate
+Esperado:
 
-**Endpoint**: PATCH /api/tournaments/{tournamentId}/matches/match_cualquiera
+- `200 OK`
+- El usuario autenticado queda eliminado del torneo.
 
-**Body**:
-```json
-{
-  "scorePlayer1": 6,
-  "scorePlayer2": 6
-}
-```
+### T15. Ver historial de torneos
 
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "En eliminatoria no se permiten empates en el resultado final."
+Endpoint: `GET /api/tournaments/my-history`
 
-**Validación**: ✅ / ❌
+Esperado: `200 OK` con la lista de torneos del usuario autenticado.
 
----
+### T16. Eliminar torneo
 
-#### Prueba F4: Registrar Marcador con Match Inexistente
+Endpoint: `DELETE /api/tournaments/{id}`
 
-**Endpoint**: PATCH /api/tournaments/{tournamentId}/matches/ID_FALSO
+Sin body.
 
-**Body**:
-```json
-{
-  "scorePlayer1": 6,
-  "scorePlayer2": 4
-}
-```
+Esperado: `204 No Content`.
 
-**Esperado**: 
-- Status: **404 Not Found**
-- Mensaje: "Partido con id 'ID_FALSO' no encontrado en el torneo."
+## Orden recomendado de pruebas de Torneo
 
-**Validación**: ✅ / ❌
+1. Crear un torneo válido.
+2. Cerrar inscripción.
+3. Intentar volver a cerrar inscripción para comprobar el `409`.
+4. Unirse al torneo con un usuario socio.
+5. Ver historial del usuario.
+6. Generar bracket.
+7. Ver bracket.
+8. Registrar marcador.
+9. Iniciar el torneo.
+10. Eliminarlo al final si quieres limpiar datos.
 
----
+## Problemas típicos
 
-### SECCIÓN G: SEGURIDAD (AUTENTICACIÓN Y AUTORIZACIÓN)
-
-#### Prueba G1: POST /api/tournaments sin Token
-
-**Endpoint**: POST /api/tournaments
-
-**Acción**: Pulsa el botón de "Logout" (Authorize) o abre una pestaña de incógnito sin token.
-
-**Body**: Torneo válido de A1.
-
-**Esperado**: 
-- Status: **401 Unauthorized**
-
-**Validación**: ✅ / ❌
-
----
-
-#### Prueba G2: POST /api/tournaments/{id}/start con Rol SOCIO
-
-**Endpoint**: POST /api/tournaments/{tournamentId}/start
-
-**Acción**: 
-- Haz login con un usuario SOCIO (no ADMIN).
-- Autoriza en Swagger con ese token.
-
-**Esperado**: 
-- Status: **403 Forbidden**
-
-**Validación**: ✅ / ❌
-
----
-
-#### Prueba G3: POST /api/tournaments/{id}/registration/close con Rol SOCIO
-
-**Endpoint**: POST /api/tournaments/{tournamentId}/registration/close
-
-**Acción**: Usa token SOCIO.
-
-**Esperado**: 
-- Status: **403 Forbidden**
-
-**Validación**: ✅ / ❌
-
----
-
-#### Prueba G4: PATCH /api/tournaments/{id}/matches/{mId} con Rol SOCIO
-
-**Endpoint**: PATCH /api/tournaments/{tournamentId}/matches/match_id/
-
-**Acción**: Usa token SOCIO.
-
-**Body**:
-```json
-{
-  "scorePlayer1": 6,
-  "scorePlayer2": 4
-}
-```
-
-**Esperado**: 
-- Status: **403 Forbidden**
-
-**Validación**: ✅ / ❌
-
----
-
-### SECCIÓN H: ACTUALIZAR TORNEO
-
-#### Prueba H1: Actualizar Torneo en Estado OPEN_REGISTRATION
-
-**Endpoint**: PUT /api/tournaments/{tournamentId}
-
-**Body** (actualización parcial):
-```json
-{
-  "name": "Torneo QA Mayo - Nombre Actualizado",
-  "maxParticipants": 32,
-  "minParticipants": 16
-}
-```
-
-**Esperado**: 
-- Status: **200 OK**
-- Respuesta contiene:
-  - `name`: "Torneo QA Mayo - Nombre Actualizado"
-  - `maxParticipants`: 32
-  - `minParticipants`: 16
-
-**Validación**: ✅ / ❌
-
----
-
-#### Prueba H2: Actualizar Torneo en Estado IN_PROGRESS (Error Esperado)
-
-**Nota**: Esta prueba solo es posible si lograste que un torneo llegue a IN_PROGRESS.
-
-**Endpoint**: PUT /api/tournaments/{tournamentId_IN_PROGRESS}
-
-**Body**:
-```json
-{
-  "name": "Cambio Prohibido"
-}
-```
-
-**Esperado**: 
-- Status: **400 Bad Request**
-- Mensaje: "No se puede editar un torneo en curso, finalizado o cancelado."
-
-**Validación**: ✅ / ❌
-
----
-
-## Resumen de Ejecución
-
-### Checklist General
-
-- [ ] Preparación: Backend arrancado, Swagger accesible, autenticación como ADMIN.
-- [ ] Sección A: Ambos casos de creación válida pasaron (201).
-- [ ] Sección B: Todos los errores de validación correctos (400).
-- [ ] Sección C: Cierre de inscripción funciona (primera 200, segunda 409).
-- [ ] Sección D: Errores por falta de participantes y ID inválido (400 y 404).
-- [ ] Sección E: Inicio de torneo rechaza mínimo insuficiente (400).
-- [ ] Sección F: Marcador valida negativo, empate, torneo no activo (todos 400).
-- [ ] Sección G: Seguridad bloquea sin token y rechaza rol SOCIO (401 y 403).
-- [ ] Sección H: Update funciona en estado válido, rechaza en progreso.
-
-### Estado Post-Test
-
-**Esperado Actualmente**:
-- 8 pruebas de creación/validación ✅
-- 6 pruebas de cierre/inicio/bracket 🔶 (dependen de participantes)
-- 4 pruebas de marcador 🔶 (torneo no IN_PROGRESS)
-- 4 pruebas de seguridad ✅
-- 2 pruebas de update ✅ / 🔶
-
-**Estado Final (con inscripción implementada)**:
-- Todas las 🔶 pasarán a ✅.
-- Flujo end-to-end completo: crear → inscribir → iniciar → registrar → finalizar.
-
----
-
-## Notas Importantes
-
-1. **Token Expiración**: Si Swagger devuelve 401 en endpoints que antes funcionaban, haz login de nuevo.
-2. **IDs Dinámicos**: Siempre guarda el `id` devuelto en respuestas 201 para usarlos en próximas pruebas.
-3. **Dates Futuras**: Las pruebas usan fechas de junio/julio 2026 para evitar conflictos con la regla de 48h.
-4. **Potencia de 2**: En ELIMINATORIA, solo valores válidos son 2, 4, 8, 16, 32, 64, 128...
-5. **AutoStart**: Si es true, el mínimo DEBE ser potencia de 2. Si es false, no hay restricción de potencia para mínimo.
-
+- Si Swagger devuelve `401`, revisa que hayas usado `Authorize` con `Bearer ` delante del token.
+- Si no arranca la app, comprueba que no haya otra instancia usando el puerto `8080`.
+- Si Mongo rechaza el documento de torneo, revisa que el body incluya `location`, `endDate`, `minParticipants` y `maxParticipants`.

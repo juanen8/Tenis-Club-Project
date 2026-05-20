@@ -26,7 +26,11 @@ public class CloseTournamentRegistrationUseCaseImpl implements CloseTournamentRe
             throw new TournamentNotFoundException("Torneo con id '" + tournamentId + "' no encontrado.");
         }
 
-        // Solo se puede cerrar la inscripcion desde el estado de apertura.
+        // Solo se puede cerrar la inscripcion desde el estado de apertura o, si ya estaba cerrada, no hacemos nada.
+        if (tournament.getStatus() == TournamentStatus.REGISTRATION_CLOSED) {
+            return tournament;
+        }
+
         if (tournament.getStatus() != TournamentStatus.OPEN_REGISTRATION) {
             throw new TournamentConflictException("Solo se puede cerrar la inscripcion cuando el torneo esta en OPEN_REGISTRATION.");
         }
