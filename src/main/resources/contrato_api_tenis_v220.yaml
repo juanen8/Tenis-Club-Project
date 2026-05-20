@@ -1,4 +1,4 @@
-openapi: 3.0.3
+﻿openapi: 3.0.3
 info:
   title: API Club de Tenis - Contrato Real del Proyecto
   version: 2.2.0
@@ -239,10 +239,27 @@ components:
           type: string
           example: "CONFIRMADA"
 
+    DisponibilidadFranjaDTO:
+      type: object
+      additionalProperties: false
+      required: [startTime, endTime, available]
+      properties:
+        startTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          example: "14:00"
+        endTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          example: "15:00"
+        available:
+          type: boolean
+          example: true
+
     CreateTournamentRequestDTO:
       type: object
       additionalProperties: false
-      required: [name, location, startDate, endDate, maxParticipants, type]
+      required: [name, location, startDate, endDate, registrationDeadline, minParticipants, maxParticipants, type]
       properties:
         name:
           type: string
@@ -258,9 +275,19 @@ components:
           type: string
           format: date-time
           example: "2026-06-05T18:00:00"
+        registrationDeadline:
+          type: string
+          format: date-time
+          example: "2026-05-25T23:59:00"
+        minParticipants:
+          type: integer
+          example: 32
         maxParticipants:
           type: integer
-          example: 16
+          example: 64
+        autoStartWhenMinReached:
+          type: boolean
+          example: true
         type:
           type: string
           example: "ELIMINATORIA"
@@ -288,9 +315,19 @@ components:
           type: string
           format: date-time
           example: "2026-06-05T18:00:00"
+        registrationDeadline:
+          type: string
+          format: date-time
+          example: "2026-05-25T23:59:00"
+        minParticipants:
+          type: integer
+          example: 32
         maxParticipants:
           type: integer
-          example: 16
+          example: 64
+        autoStartWhenMinReached:
+          type: boolean
+          example: true
 
     UpdateMatchRequestDTO:
       type: object
@@ -318,6 +355,10 @@ components:
         player2:
           type: string
           example: "Jugador B"
+        courtName:
+          type: string
+          nullable: true
+          example: "Pista Central"
         scorePlayer1:
           type: integer
           nullable: true
@@ -344,7 +385,7 @@ components:
     TournamentResponseDTO:
       type: object
       additionalProperties: false
-      required: [id, name, emailParticipant, location, startDate, endDate, maxParticipants, type, matches, participants, prizes, status]
+      required: [id, name, emailParticipant, location, startDate, endDate, registrationDeadline, minParticipants, maxParticipants, autoStartWhenMinReached, type, matches, participants, prizes, status]
       properties:
         id:
           type: string
@@ -368,9 +409,19 @@ components:
           type: string
           format: date-time
           example: "2026-06-05T18:00:00"
+        registrationDeadline:
+          type: string
+          format: date-time
+          example: "2026-05-25T23:59:00"
+        minParticipants:
+          type: integer
+          example: 32
         maxParticipants:
           type: integer
-          example: 16
+          example: 64
+        autoStartWhenMinReached:
+          type: boolean
+          example: true
         type:
           type: string
           example: "ELIMINATORIA"
@@ -593,16 +644,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ReservaCreateRequestDTO"
+              $ref: "#/components/schemas/BookingRequestDTO"
       responses:
         "201":
-          description: Created - Reserva confirmada.
+          description: Created - Torneo creado correctamente.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReservaResponseDTO"
+                $ref: "#/components/schemas/BookingResponseDTO"
         "400":
-          description: Bad Request - Datos de reserva inválidos.
+          description: Bad Request - Datos inválidos.
           content:
             application/json:
               schema:
@@ -643,7 +694,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ReservaResponseDTO"
+                  $ref: "#/components/schemas/BookingResponseDTO"
         "401":
           description: Unauthorized - Token ausente, expirado o inválido.
           content:
@@ -677,264 +728,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponseDTO"
         "403":
           description: Forbidden - No puedes cancelar esta reserva.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "404":
-          description: Not Found - Reserva no encontrada.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/pistas/pistas:
-    post:
-      tags: [Pistas]
-      summary: Crear nueva pista
-      description: >
-        Solo un usuario con rol ADMIN puede crear pistas.
-      operationId: crearPista
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PistaCreateRequestDTO"
-      responses:
-        "201":
-          description: Created - Pista añadida correctamente.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PistaResponseDTO"
-        "400":
-          description: Bad Request - Datos de pista inválidos.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "401":
-          description: Unauthorized - Token ausente, expirado o inválido.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "403":
-          description: Forbidden - Solo ADMIN puede crear pistas.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/pistas/disponibilidad:
-    get:
-      tags: [Disponibilidad]
-      summary: Obtener calendario de disponibilidad por fecha
-      description: >
-        Devuelve las franjas horarias libres u ocupadas por pista para una fecha concreta.
-      operationId: consultarDisponibilidad
-      parameters:
-        - name: date
-          in: query
-          required: true
-          schema:
-            type: string
-            format: date
-          description: Fecha consultada en formato ISO.
-      responses:
-        "200":
-          description: OK - Calendario de disponibilidad obtenido correctamente.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties:
-                  type: array
-                  items:
-                    $ref: "#/components/schemas/DisponibilidadFranjaDTO"
-        "400":
-          description: Bad Request - Fecha inválida.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/pistas/{name}:
-    put:
-      tags: [Pistas]
-      summary: Actualizar pista
-      description: >
-        Actualiza una pista existente identificada por su nombre.
-      operationId: updatePista
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: name
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PistaUpdateRequestDTO"
-      responses:
-        "200":
-          description: OK - Pista actualizada correctamente.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PistaResponseDTO"
-        "400":
-          description: Bad Request - Datos de pista inválidos.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "401":
-          description: Unauthorized - Token ausente, expirado o inválido.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "403":
-          description: Forbidden - Solo ADMIN puede editar pistas.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "404":
-          description: Not Found - Pista no encontrada.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/pistas/{name}:
-    delete:
-      tags: [Pistas]
-      summary: Eliminar pista
-      description: >
-        Elimina una pista existente identificada por su nombre.
-      operationId: deletePista
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: name
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: No Content - Pista eliminada correctamente.
-        "401":
-          description: Unauthorized - Token ausente, expirado o inválido.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "403":
-          description: Forbidden - Solo ADMIN puede borrar pistas.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "404":
-          description: Not Found - Pista no encontrada.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/tournaments:
-    post:
-      tags: [Torneos]
-      summary: Crear un torneo
-      description: >
-        Crea un torneo nuevo. Solo un usuario ADMIN puede crear torneos.
-      operationId: crearTorneo
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TournamentCreateRequestDTO"
-      responses:
-        "201":
-          description: Created - Torneo creado correctamente.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TournamentResponseDTO"
-        "400":
-          description: Bad Request - Datos inválidos.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "401":
-          description: Unauthorized - Token ausente, expirado o inválido.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "403":
-          description: Forbidden - Solo ADMIN puede crear torneos.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-
-  /api/tournaments/{id}:
-    put:
-      tags: [Torneos]
-      summary: Actualizar un torneo
-      description: >
-        Actualiza los metadatos de un torneo existente.
-      operationId: actualizarTorneo
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TournamentUpdateRequestDTO"
-      responses:
-        "200":
-          description: OK - Torneo actualizado correctamente.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TournamentResponseDTO"
-        "400":
-          description: Bad Request - Datos inválidos.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "401":
-          description: Unauthorized - Token ausente, expirado o inválido.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponseDTO"
-        "403":
-          description: Forbidden - Solo ADMIN puede actualizar torneos.
           content:
             application/json:
               schema:
@@ -1036,6 +829,549 @@ paths:
                 $ref: "#/components/schemas/ErrorResponseDTO"
         "404":
           description: Not Found - Torneo o partido no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}/join:
+    post:
+      tags: [Torneos]
+      summary: Unirse a un torneo
+      description: >
+        Permite a un usuario autenticado unirse a un torneo existente.
+      operationId: unirseAlTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK - Usuario añadido al torneo correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - No se puede unir al torneo (completo, cerrado, etc).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/pistas/pistas:
+    post:
+      tags: [Pistas]
+      summary: Crear nueva pista
+      description: >
+        Solo un usuario con rol ADMIN puede crear pistas.
+      operationId: crearPista
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourtRequestDTO"
+      responses:
+        "201":
+          description: Created - Pista añadida correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourtResponseDTO"
+        "400":
+          description: Bad Request - Datos de pista inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede crear pistas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/pistas/disponibilidad:
+    get:
+      tags: [Disponibilidad]
+      summary: Obtener calendario de disponibilidad por fecha
+      description: >
+        Devuelve las franjas horarias libres u ocupadas por pista para una fecha concreta.
+      operationId: consultarDisponibilidad
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Fecha consultada en formato ISO.
+      responses:
+        "200":
+          description: OK - Calendario de disponibilidad obtenido correctamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/DisponibilidadFranjaDTO"
+        "400":
+          description: Bad Request - Fecha inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/pistas/{name}:
+    put:
+      tags: [Pistas]
+      summary: Actualizar pista
+      description: >
+        Actualiza una pista existente identificada por su nombre.
+      operationId: updatePista
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCourtRequestDTO"
+      responses:
+        "200":
+          description: OK - Pista actualizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourtResponseDTO"
+        "400":
+          description: Bad Request - Datos de pista inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede editar pistas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    delete:
+      tags: [Pistas]
+      summary: Eliminar pista
+      description: >
+        Elimina una pista existente identificada por su nombre.
+      operationId: deletePista
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content - Pista eliminada correctamente.
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede borrar pistas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Pista no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments:
+    post:
+      tags: [Torneos]
+      summary: Crear un torneo
+      description: >
+        Crea un torneo nuevo. Solo un usuario ADMIN puede crear torneos.
+      operationId: crearTorneo
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTournamentRequestDTO"
+      responses:
+        "201":
+          description: Created - Torneo creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - Datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede crear torneos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}:
+    put:
+      tags: [Torneos]
+      summary: Actualizar un torneo
+      description: >
+        Actualiza los metadatos de un torneo existente.
+      operationId: actualizarTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTournamentRequestDTO"
+      responses:
+        "200":
+          description: OK - Torneo actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - Datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede actualizar torneos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    delete:
+      tags: [Torneos]
+      summary: Eliminar un torneo
+      description: >
+        Elimina un torneo existente.
+      operationId: eliminarTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content - Torneo eliminado correctamente.
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede eliminar torneos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}/matches/{mId}:
+    patch:
+      tags: [Torneos]
+      summary: Registrar marcador de un partido
+      description: >
+        Actualiza el marcador de un partido dentro de un torneo.
+      operationId: actualizarPartido
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: mId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMatchRequestDTO"
+      responses:
+        "200":
+          description: OK - Marcador actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - Datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede introducir marcadores.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo o partido no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}/registration/close:
+    post:
+      tags: [Torneos]
+      summary: Cerrar inscripcion del torneo
+      description: >
+        Cierra la fase de inscripcion de un torneo. Solo ADMIN.
+      operationId: cerrarInscripcionTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK - Inscripcion cerrada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o invalido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede cerrar inscripciones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Estado no valido para cerrar inscripcion.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}/start:
+    post:
+      tags: [Torneos]
+      summary: Iniciar torneo
+      description: >
+        Inicia un torneo y genera emparejamientos si aplica. Solo ADMIN.
+      operationId: iniciarTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK - Torneo iniciado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - No cumple las reglas de inicio.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o invalido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede iniciar torneos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Estado no valido para iniciar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/tournaments/{id}/bracket/generate:
+    post:
+      tags: [Torneos]
+      summary: Generar emparejamientos del torneo
+      description: >
+        Genera el cuadro de eliminacion con los participantes inscritos. Solo ADMIN.
+      operationId: generarEmparejamientosTorneo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK - Emparejamientos generados correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentResponseDTO"
+        "400":
+          description: Bad Request - Participantes o configuracion no validos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Unauthorized - Token ausente, expirado o invalido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Forbidden - Solo ADMIN puede generar emparejamientos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not Found - Torneo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Conflict - Estado no valido para generar cuadro.
           content:
             application/json:
               schema:

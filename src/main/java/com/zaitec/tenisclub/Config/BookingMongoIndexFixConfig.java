@@ -1,4 +1,4 @@
-package com.zaitec.tenisclub.Config;
+package com.zaitec.tenisclub.config;
 
 import java.util.List;
 

@@ -1,0 +1,5 @@
+package com.zaitec.tenisclub.dominio.model;
+
+public enum TournamentStatus {
+    OPEN_REGISTRATION, IN_PROGRESS, FINISHED, CANCELLED, POSTPONED, REGISTRATION_CLOSED, WAITING_FOR_PLAYERS, SCHEDULED, COMPLETED, ABANDONED
+}

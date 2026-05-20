@@ -17,9 +17,9 @@ public class LoginUserUseCaseImpl implements LoginUserUseCase {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
 
-    public LoginUserUseCaseImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public LoginUserUseCaseImpl(UserRepository userRepository, JwtService jwtService, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.jwtService = new JwtService(); // Inicializamos el servicio de JWT para generar tokens
+        this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
     }
 

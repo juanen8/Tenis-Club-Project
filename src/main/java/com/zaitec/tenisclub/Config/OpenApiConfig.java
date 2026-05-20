@@ -1,4 +1,4 @@
-package com.zaitec.tenisclub.Config;
+package com.zaitec.tenisclub.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

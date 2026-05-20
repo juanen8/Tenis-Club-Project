@@ -60,7 +60,6 @@ public class JwtFilter extends OncePerRequestFilter {// Filtro de seguridad que 
             filterChain.doFilter(request, response);
         } catch (LoginJwtExeption e) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, e.getMessage());
-            return;
         }
 
     }

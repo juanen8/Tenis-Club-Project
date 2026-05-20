@@ -22,15 +22,14 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {// Servicio para manejar la generación y validación de tokens JWT. Este servicio se utiliza en el controlador para generar un token cuando el usuario se autentica correctamente, y también se utiliza en el filtro de seguridad para validar el token en cada solicitud.
     
-private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456";; // Debe ser de al menos 256 bits (32 caracteres)
+private final String SECRET_KEY = "mi_clave_super_segura_1234567890123456"; // Debe ser de al menos 256 bits (32 caracteres)
     private final long EXPIRATION_TIME = 43200000; // 12 horas para pruebas, en producción debería ser más largo (ej. 15 minutos = 900000 ms)
 
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());// Genera la clave de firma a partir de la cadena secreta
     }
-
         
-    public String generateToken(String email, String role) { // Método para generar un token JWT para un usuario autenticado, incluyendo su email y rol 
+    public String generateToken(String email, String role) { // Método para generar un token JWT para un usuario autenticado, incluyendo su email y rol como información en el token
         return Jwts.builder() // Construye el token JWT 
                 .setSubject(email) // Establece el sujeto del token (en este caso, el email del usuario)
                 .claim("role", role) // Agrega una reclamación personalizada al token para incluir el rol del usuario
