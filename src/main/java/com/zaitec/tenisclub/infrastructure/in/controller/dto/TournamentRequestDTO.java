@@ -27,11 +27,11 @@ public class TournamentRequestDTO {
     @NotNull
     private LocalDateTime registrationDeadline;
     @NotNull
-    @Min(32)
+    @Min(8)
     @Max(64)
     private Integer maxParticipants;
     @NotNull
-    @Min(32)
+    @Min(4)
     private Integer minParticipants;
     private Boolean autoStartWhenMinReached;
     /** Nombre del tipo de torneo (debe coincidir con TournamentType enum). */
