@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.zaitec.tenisclub.dominio.exception.BookingBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.BookingConflictException;
@@ -173,6 +174,18 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(ResponseStatusException.class)
+public ResponseEntity<ErrorResponseDTO> handleResponseStatusException(ResponseStatusException ex) {
+
+    ErrorResponseDTO error = new ErrorResponseDTO(
+            ex.getStatusCode().value(),
+            ex.getStatusCode().toString(),
+            ex.getReason()
+    );
+
+    return new ResponseEntity<>(error, ex.getStatusCode());
+}
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleGenericException(Exception ex) {
