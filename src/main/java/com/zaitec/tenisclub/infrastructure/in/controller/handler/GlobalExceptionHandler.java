@@ -150,7 +150,7 @@ public class GlobalExceptionHandler {
         ErrorResponseDTO error = new ErrorResponseDTO(
                 HttpStatus.CONFLICT.value(),
                 "Conflict",
-                "No se pudo completar la operación por conflicto de datos (por ejemplo, nombre de pista duplicado)."
+                "Tipo de pista inválido."
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
