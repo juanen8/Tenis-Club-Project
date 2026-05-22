@@ -23,4 +23,6 @@ public interface TournamentRepository {
 
     // Buscar todos los torneos de socio
     List<Tournament> findByParticipantEmail(String email);
+
+    boolean existsByName(String name);
 }

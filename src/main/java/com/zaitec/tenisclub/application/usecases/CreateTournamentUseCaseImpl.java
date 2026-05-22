@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 
+import com.zaitec.tenisclub.dominio.exception.TournamentAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.model.TournamentStatus;
@@ -25,10 +26,21 @@ public class CreateTournamentUseCaseImpl implements CreateTournamentUseCase {
             throw new TournamentBadRequestException("El nombre del torneo es obligatorio.");
         }
 
-        if (tournament.getType() == null) {
-            throw new TournamentBadRequestException("El tipo de torneo es obligatorio.");
+        // Normalización del nombre para evitar duplicados por diferencias de mayúsculas o espacios.
+        String normalizedName = tournament.getName()
+                .trim()
+                .toLowerCase();
+
+        tournament.setName(normalizedName);
+
+        // No se pueden crear torneos con el mismo nombre.
+        if (tournamentRepository.existsByName(tournament.getName())) {
+            throw new TournamentAlreadyExistsException("Ya existe un torneo con ese nombre.");
         }
 
+        if (tournament.getType() == null) {
+                    throw new TournamentBadRequestException("El tipo de torneo es obligatorio.");
+                }
         if (tournament.getLocation() == null || tournament.getLocation().isBlank()) {
             throw new TournamentBadRequestException("La ubicación del torneo es obligatoria.");
         }

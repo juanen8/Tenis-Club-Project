@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.AllArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
 public class TournamentDocument {
     @Id
     private String id;
+    @Indexed(unique = true) // Índice único para evitar duplicados por nombre.
     private String name;
     private String emailParticipant;
     private String location;

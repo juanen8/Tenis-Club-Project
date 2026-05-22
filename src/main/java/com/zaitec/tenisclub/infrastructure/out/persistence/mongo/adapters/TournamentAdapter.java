@@ -3,12 +3,15 @@ package com.zaitec.tenisclub.infrastructure.out.persistence.mongo.adapters;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
+import com.zaitec.tenisclub.dominio.exception.TournamentAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.model.Tournament;
 import com.zaitec.tenisclub.dominio.ports.out.TournamentRepository;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.mappers.TournamentMapper;
 import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.repository.TournamentMongoRepository;
+import com.zaitec.tenisclub.infrastructure.out.persistence.mongo.document.TournamentDocument;
 
 
 
@@ -25,9 +28,17 @@ public class TournamentAdapter implements TournamentRepository {
     }
 
     @Override
-    // Guarda un torneo aplicando mapeo de dominio a documento.
+    // Guarda un torneo aplicando mapeo de dominio a documento y maneja excepciones de duplicados.
     public Tournament save(Tournament tournament) {
-        return mapper.toDomain(tournamentMongoRepository.save(mapper.toDocument(tournament)));
+        try {
+            TournamentDocument document = mapper.toDocument(tournament);// Mapeo de dominio a documento.
+
+            TournamentDocument saved = tournamentMongoRepository.save(document);// Persistencia en MongoDB.
+
+            return mapper.toDomain(saved);
+        } catch (DuplicateKeyException e) {
+            throw new TournamentAlreadyExistsException("Ya existe un torneo con ese nombre.");
+        }
     }
 
     @Override
@@ -83,6 +94,11 @@ public class TournamentAdapter implements TournamentRepository {
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public boolean existsByName(String name) {
+        return tournamentMongoRepository.existsByName(name);
     }
 
 }

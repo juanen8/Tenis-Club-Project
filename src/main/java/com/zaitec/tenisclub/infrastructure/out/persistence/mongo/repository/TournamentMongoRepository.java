@@ -17,4 +17,6 @@ public interface TournamentMongoRepository extends MongoRepository<TournamentDoc
 
     @Override
         List<TournamentDocument> findAll();
+
+    boolean existsByName(String name);
 }

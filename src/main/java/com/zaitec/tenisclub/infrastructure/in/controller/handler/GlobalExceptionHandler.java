@@ -21,6 +21,7 @@ import com.zaitec.tenisclub.dominio.exception.DeleteUseCase;
 import com.zaitec.tenisclub.dominio.exception.LoginJwtExeption;
 import com.zaitec.tenisclub.dominio.exception.LoginUserException;
 import com.zaitec.tenisclub.dominio.exception.MatchNotFoundException;
+import com.zaitec.tenisclub.dominio.exception.TournamentAlreadyExistsException;
 import com.zaitec.tenisclub.dominio.exception.TournamentBadRequestException;
 import com.zaitec.tenisclub.dominio.exception.TournamentConflictException;
 import com.zaitec.tenisclub.dominio.exception.TournamentJoinException;
@@ -269,6 +270,16 @@ public ResponseEntity<ErrorResponseDTO> handleResponseStatusException(ResponseSt
         ErrorResponseDTO error = new ErrorResponseDTO(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(TournamentAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTournamentAlreadyExists(TournamentAlreadyExistsException ex) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
                 ex.getMessage()
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
