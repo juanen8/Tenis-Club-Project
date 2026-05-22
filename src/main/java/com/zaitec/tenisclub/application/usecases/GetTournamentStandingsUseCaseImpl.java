@@ -57,12 +57,12 @@ public class GetTournamentStandingsUseCaseImpl implements GetTournamentStandings
 
             TournamentStanding player1 = standingsMap.computeIfAbsent(              //Si el jugador no está en nuestra clasificación, lo creamos y lo añadimos partiendo de cero
                     match.getPlayer1(),
-                    name -> new TournamentStanding(name, 0, 0, 0, 0, 0, 0)
+                    name -> new TournamentStanding(0, name, 0, 0, 0, 0, 0, 0)
             );
 
             TournamentStanding player2 = standingsMap.computeIfAbsent(
                     match.getPlayer2(),
-                    name -> new TournamentStanding(name, 0, 0, 0, 0, 0, 0)
+                    name -> new TournamentStanding(0, name, 0, 0, 0, 0, 0, 0)
             );
 
             player1.setPlayed(player1.getPlayed() + 1);                             //Sumamos uno al número de partidos jugados, tanto al "local" como el "visitante"
@@ -101,6 +101,9 @@ public class GetTournamentStandingsUseCaseImpl implements GetTournamentStandings
                         .thenComparingInt(TournamentStanding::getPointDifference).reversed()
                         .thenComparingInt(TournamentStanding::getPointsScored).reversed()
         );
+        for (int i = 0; i < standings.size(); i++) {               //Vamos a añadir la posición de la clasificación
+            standings.get(i).setPosition(i + 1);
+        }
 
         return standings;
     }

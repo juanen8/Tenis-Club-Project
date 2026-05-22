@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TournamentStanding {
 
+    private int position;           //Posicion en la tabla
     private String player;          //Nombre del jugador
     private int played;             //Numero de partidos jugados
     private int wins;               //Numero de victorias
