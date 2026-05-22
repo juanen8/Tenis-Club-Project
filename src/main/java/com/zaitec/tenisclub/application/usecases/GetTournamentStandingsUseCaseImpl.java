@@ -51,6 +51,10 @@ public class GetTournamentStandingsUseCaseImpl implements GetTournamentStandings
                 continue;
             }
 
+            if (match.getScorePlayer1() == null || match.getScorePlayer2() == null) {   //No contamos partidos que aun no hayan empezado
+                continue;
+            }
+
             TournamentStanding player1 = standingsMap.computeIfAbsent(              //Si el jugador no está en nuestra clasificación, lo creamos y lo añadimos partiendo de cero
                     match.getPlayer1(),
                     name -> new TournamentStanding(name, 0, 0, 0, 0, 0, 0)
@@ -64,8 +68,8 @@ public class GetTournamentStandingsUseCaseImpl implements GetTournamentStandings
             player1.setPlayed(player1.getPlayed() + 1);                             //Sumamos uno al número de partidos jugados, tanto al "local" como el "visitante"
             player2.setPlayed(player2.getPlayed() + 1);
 
-            int score1 = match.getScorePlayer1() != null ? match.getScorePlayer1() : 0;
-            int score2 = match.getScorePlayer2() != null ? match.getScorePlayer2() : 0;
+            int score1 = match.getScorePlayer1();
+            int score2 = match.getScorePlayer2();
 
             player1.setPointsScored(player1.getPointsScored() + score1);            //Sumamos los puntos anotados y recibidos por cada uno de los jugadores, los que mete uno los recibe el otro
             player1.setPointsAgainst(player1.getPointsAgainst() + score2);
@@ -92,9 +96,10 @@ public class GetTournamentStandingsUseCaseImpl implements GetTournamentStandings
 
         List<TournamentStanding> standings = new ArrayList<>(standingsMap.values());
 
-        standings.sort(                                                              //Ordena la clasificación tomando 1.-Victorias 2.-Diferencia de puntos (en caso de empate de victorias)
+        standings.sort(                                                              //Ordena la clasificación tomando 1.-Victorias 2.-Diferencia de puntos (en caso de empate de victorias) 3.-Puntos anotados
                 Comparator.comparingInt(TournamentStanding::getWins).reversed()
                         .thenComparingInt(TournamentStanding::getPointDifference).reversed()
+                        .thenComparingInt(TournamentStanding::getPointsScored).reversed()
         );
 
         return standings;
