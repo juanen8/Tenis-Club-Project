@@ -12,13 +12,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TournamentBracket { // Clase que representa el cuadro de un torneo de tenis, incluyendo su ID,
-                                 // nombre, estado y los partidos del cuadro.
+    // nombre, estado y los partidos del cuadro.
 
     private String tournamentId; // El ID del torneo al que pertenece el cuadro.
     private String tournamentName; // El nombre del torneo al que pertenece el cuadro.
     private String status; // El estado del torneo al que pertenece el cuadro (por ejemplo, "en curso",
-                           // "finalizado", etc.).
+    // "finalizado", etc.).
     private List<BracketMatch> bracket; // La lista de partidos que conforman el cuadro del torneo, representados por
-                                        // objetos de la clase BracketMatch.
+    // objetos de la clase BracketMatch.
 
 }

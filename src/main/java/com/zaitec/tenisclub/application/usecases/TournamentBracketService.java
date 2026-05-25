@@ -19,6 +19,10 @@ import com.zaitec.tenisclub.dominio.ports.out.CourtRepository;
 public class TournamentBracketService {
 
     private static final String DEFAULT_COURT_NAME = "Pista por asignar";
+
+    // BYE SOLO EXISTE PARA GENERAR EL CUADRO
+    private static final String BYE = "BYE";
+
     private final CourtRepository courtRepository;
 
     public TournamentBracketService(CourtRepository courtRepository) {
@@ -31,69 +35,98 @@ public class TournamentBracketService {
                 || type == TournamentType.SINGLE_ELIMINATION
                 || type == TournamentType.KNOCKOUT;
     }
+
     // Genera un cuadro de eliminacion directa a partir de la lista de participantes del torneo.
     public List<Match> generateEliminationBracket(Tournament tournament) {
+
         // Validacion de compatibilidad de formato de torneo.
         if (!supportsBracket(tournament.getType())) {
-            throw new TournamentBadRequestException("Este tipo de torneo no soporta cuadro de eliminacion automatica.");
+            throw new TournamentBadRequestException(
+                    "Este tipo de torneo no soporta cuadro de eliminacion automatica.");
         }
-    // Validacion de participantes: se requiere una lista no nula con al menos 2 jugadores.
+
+        // Validacion de participantes: se requiere una lista no nula con al menos 2 jugadores.
         List<String> participants = tournament.getParticipants();
+
         // Para generar cruces necesitamos al menos un partido.
         if (participants == null || participants.size() < 2) {
-            throw new TournamentBadRequestException("Se necesitan al menos 2 participantes para generar emparejamientos.");
-        }
-    // Para evitar huecos en el cuadro, exigimos potencia de 2 de participantes.
-        int size = participants.size();
-        if ((size & (size - 1)) != 0) {
-            throw new TournamentBadRequestException("Para cuadro eliminatorio, el numero de participantes debe ser potencia de 2.");
+            throw new TournamentBadRequestException(
+                    "Se necesitan al menos 2 participantes para generar emparejamientos.");
         }
 
-        // Clonamos y mezclamos la lista para evitar modificar el estado original de participantes.
+        // CLONAMOS PARA NO MODIFICAR PARTICIPANTS REALES
         List<String> shuffled = new ArrayList<>(participants);
+
         Collections.shuffle(shuffled);
 
+        // COMPLETAMOS HASTA LA SIGUIENTE POTENCIA DE 2 CON BYES
+        int targetSize = 1;
+
+        while (targetSize < shuffled.size()) {
+            targetSize *= 2;
+        }
+
+        while (shuffled.size() < targetSize) {
+            shuffled.add(BYE);
+        }
+
+        // EVITAMOS QUE HAYA BYE VS BYE
+        moveByes(shuffled);
+
         List<String> availableCourtNames = courtRepository.findAll().stream()
-            .map(Court::getName)
-            .filter(name -> name != null && !name.isBlank())
-            .collect(Collectors.toList());
+                .map(Court::getName)
+                .filter(name -> name != null && !name.isBlank())
+                .collect(Collectors.toList());
 
         List<Match> allMatches = new ArrayList<>();
         List<Match> previousRound = new ArrayList<>();
 
-        // Primera ronda: se asignan jugadores directamente por pares.
-        // El orden de asignacion es aleatorio por el shuffle previo, no se hace sorteo manual.
         int round = 1;
-        // Se itera de 2 en 2 para crear cada partido con un par de jugadores.
-        for (int i = 0; i < shuffled.size(); i += 2) {// Se crea el partido con los jugadores asignados y se agrega a la ronda actual y al total de partidos.
-            Match match = new Match(// Se genera un id unico para cada partido.
-                    UUID.randomUUID().toString(),// Se asignan los jugadores del par actual.
-                    shuffled.get(i),// El marcador y el ganador se dejan nulos porque aun no se han jugado los partidos.
-                    shuffled.get(i + 1),// Se asigna la ronda actual.
+
+        for (int i = 0; i < shuffled.size(); i += 2) {
+
+            String player1 = shuffled.get(i);
+            String player2 = shuffled.get(i + 1);
+
+            Match match = new Match(
+                    UUID.randomUUID().toString(),
+                    player1,
+                    player2,
                     resolveCourtName(allMatches.size(), availableCourtNames),
-                    null,// El id del siguiente partido se deja nulo porque se asignara en la siguiente iteracion de rondas.
-                    null,// El flag de final se asigna segun si es la ultima ronda (final) o no.
-                    null,// Se asigna la ronda actual.
-                    round,// El flag de final se asigna segun si es la ultima ronda (final) o no.
-                    null,// Se asigna la ronda actual.
+                    null,
+                    null,
+                    null,
+                    round,
+                    null,
                     shuffled.size() == 2
             );
+
+            // SI HAY BYE, EL GANADOR PASA DIRECTAMENTE
+            if (BYE.equals(player1)) {
+                match.setWinner(player2);
+            }
+
+            if (BYE.equals(player2)) {
+                match.setWinner(player1);
+            }
+
             previousRound.add(match);
             allMatches.add(match);
         }
 
-        // Rondas siguientes: se crean partidos vacios y se enlaza cada partido anterior al siguiente.
         round++;
+
         while (previousRound.size() > 1) {
+
             List<Match> currentRound = new ArrayList<>();
 
-            // Cada par de partidos de la ronda previa alimenta un partido nuevo.
             for (int i = 0; i < previousRound.size(); i += 2) {
+
                 Match nextMatch = new Match(
                         UUID.randomUUID().toString(),
-                        null,
-                        null,
-                    resolveCourtName(allMatches.size(), availableCourtNames),
+                        previousRound.get(i).getWinner(),
+                        previousRound.get(i + 1).getWinner(),
+                        resolveCourtName(allMatches.size(), availableCourtNames),
                         null,
                         null,
                         null,
@@ -101,14 +134,17 @@ public class TournamentBracketService {
                         null,
                         previousRound.size() == 2
                 );
+
                 currentRound.add(nextMatch);
                 allMatches.add(nextMatch);
 
-                previousRound.get(i).setNextMatchId(nextMatch.getId());
-                previousRound.get(i + 1).setNextMatchId(nextMatch.getId());
+                previousRound.get(i)
+                        .setNextMatchId(nextMatch.getId());
+
+                previousRound.get(i + 1)
+                        .setNextMatchId(nextMatch.getId());
             }
 
-            // Avanzamos a la siguiente ronda hasta crear la final.
             previousRound = currentRound;
             round++;
         }
@@ -116,11 +152,54 @@ public class TournamentBracketService {
         return allMatches;
     }
 
-    private String resolveCourtName(int matchIndex, List<String> availableCourtNames) {
+    // REPARTE LOS BYE PARA QUE SIEMPRE CAIGAN CONTRA UN JUGADOR
+    private void moveByes(List<String> players) {
+
+        List<String> realPlayers = new ArrayList<>();
+        int byeCount = 0;
+
+        for (String player : players) {
+
+            if (BYE.equals(player)) {
+                byeCount++;
+            } else {
+                realPlayers.add(player);
+            }
+        }
+
+        players.clear();
+
+        int realIndex = 0;
+
+        while (realIndex < realPlayers.size()) {
+
+            players.add(realPlayers.get(realIndex));
+            realIndex++;
+
+            if (byeCount > 0) {
+                players.add(BYE);
+                byeCount--;
+            } else if (realIndex < realPlayers.size()) {
+                players.add(realPlayers.get(realIndex));
+                realIndex++;
+            }
+        }
+
+        while (byeCount > 0) {
+            players.add(BYE);
+            byeCount--;
+        }
+    }
+    private String resolveCourtName(
+            int matchIndex,
+            List<String> availableCourtNames) {
+
         if (availableCourtNames.isEmpty()) {
             return DEFAULT_COURT_NAME;
         }
+
         // Repartimos partidos entre pistas en modo circular para no dejar partidos sin pista.
-        return availableCourtNames.get(matchIndex % availableCourtNames.size());
+        return availableCourtNames.get(
+                matchIndex % availableCourtNames.size());
     }
 }

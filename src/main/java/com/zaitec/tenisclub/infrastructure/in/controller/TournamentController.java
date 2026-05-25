@@ -36,6 +36,7 @@ import com.zaitec.tenisclub.infrastructure.in.controller.dto.UpdateTournamentReq
 import com.zaitec.tenisclub.infrastructure.out.persistence.dto.TournamentResponseDTO;
 import com.zaitec.tenisclub.dominio.model.TournamentStanding;
 import com.zaitec.tenisclub.dominio.ports.in.GetTournamentStandingsUseCase;
+import com.zaitec.tenisclub.dominio.ports.in.AutofillTournamentUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -62,6 +63,7 @@ public class TournamentController {
     private final LeaveTournamentUseCase leaveTournamentUseCase;
     private final GetUserTournamentUseCase getUserTournamentUseCase;
     private final GetTournamentStandingsUseCase getTournamentStandingsUseCase;
+    private final AutofillTournamentUseCase autofillTournamentUseCase;
 
     public TournamentController(CreateTournamentUseCase createTournamentUseCase,
                                 UpdateTournamentUseCase updateTournamentUseCase,
@@ -73,7 +75,8 @@ public class TournamentController {
                                 JoinTournamentUseCase joinTournamentUseCase,
                                 LeaveTournamentUseCase leaveTournamentUseCase,
                                 GetUserTournamentUseCase getUserTournamentUseCase,
-                                GetTournamentStandingsUseCase getTournamentStandingsUseCase) {
+                                GetTournamentStandingsUseCase getTournamentStandingsUseCase,
+                                AutofillTournamentUseCase autofillTournamentUseCase) {
         this.createTournamentUseCase = createTournamentUseCase;
         this.updateTournamentUseCase = updateTournamentUseCase;
         this.updateMatchUseCase = updateMatchUseCase;
@@ -85,6 +88,7 @@ public class TournamentController {
         this.leaveTournamentUseCase = leaveTournamentUseCase;
         this.getUserTournamentUseCase = getUserTournamentUseCase;
         this.getTournamentStandingsUseCase = getTournamentStandingsUseCase;
+        this.autofillTournamentUseCase = autofillTournamentUseCase;
     }
 
     @PostMapping
@@ -218,6 +222,31 @@ public class TournamentController {
     public ResponseEntity<TournamentResponseDTO> generateBracket(@PathVariable String id) {
         Tournament updated = generateTournamentBracketUseCase.generateBracket(id);
         return ResponseEntity.ok(toResponse(updated));
+    }
+
+    //  Este endpoint es de prueba, añade participantes random para no tener que estar 2 horas añadiendo personas para hacer una prueba
+    @PostMapping("/{id}/autofill/{targetParticipants}")
+    @Operation(summary = "Rellenar participantes automáticamente para pruebas")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Participantes añadidos"),
+            @ApiResponse(responseCode = "400", description = "Numero invalido"),
+            @ApiResponse(responseCode = "404", description = "Torneo no encontrado")
+    })
+    public ResponseEntity<TournamentResponseDTO> autofillTournament(
+            @PathVariable String id,
+            @PathVariable int targetParticipants) {
+
+        // *******SOLO PRUEBAS*******
+
+        Tournament updated =
+                autofillTournamentUseCase.autofill(
+                        id,
+                        targetParticipants
+                );
+
+        return ResponseEntity.ok(
+                toResponse(updated)
+        );
     }
 
     private TournamentType parseTournamentType(String type) {
