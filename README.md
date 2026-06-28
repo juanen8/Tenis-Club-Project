@@ -1,84 +1,188 @@
-Este proyecto es una aplicación web para la gestión de un club de tenis que permite a los usuarios registrarse, reservar pistas en franjas horarias y participar en torneos de distintos tipos, incluyendo ligas y torneos eliminatorios.
-La plataforma está diseñada para dos roles principales: usuarios (socios) y administradores, cada uno con funcionalidades específicas dentro del sistema.
-Se trata de un proyecto académico desarrollado en grupo con el objetivo de simular un entorno real de desarrollo de software. El sistema ha sido validado mediante demos funcionales en su versión MVP junto con la integración del frontend.
+# Tennis Club Project (Backend)
 
-OBJETIVO DEL SISTEMA:
-El sistema busca centralizar la gestión de un club de tenis, permitiendo:
-- Registro y autenticación de usuarios
-- Reserva de pistas por franjas horarias fijas (por ejemplo, 11:00–12:00)
-- Inscripción y gestión de torneos
-- Administración de pistas, usuarios y competiciones
-- Control de roles (USER / ADMIN) para acceso a funcionalidades diferenciadas
+## Descripción del proyecto
 
-ESTADO DEL PROYECTO:
-El proyecto se encuentra en una fase MVP funcional. El backend implementa las principales funcionalidades requeridas, aunque el sistema aún está en desarrollo y presenta margen de mejora y ampliación de características.
+Este repositorio contiene el backend de **Tennis Club Project**, una aplicación web para la gestión de un club de tenis desarrollada como **proyecto académico en grupo para un cliente externo**.
 
-ARQUITECTURA DEL SISTEMA (HEXAGONAL):
-El backend está diseñado siguiendo una arquitectura hexagonal (Ports & Adapters), con el objetivo de desacoplar la lógica de negocio de la infraestructura y las dependencias externas.
+El objetivo del proyecto fue simular un entorno real de desarrollo de software, trabajando mediante control de versiones, revisiones de código y desarrollo colaborativo. El resultado fue una versión **MVP funcional**, integrada con un frontend desarrollado de forma independiente.
 
-ESTRUCTURA GENERAL:
-1.- DOMINIO:
-  Contiene el núcleo del sistema:
-   - Entidades del negocio
-   - Reglas de dominio
-   - Modelos principales del sistema
+Este repositorio recoge el trabajo realizado durante el desarrollo del backend y servirá como base para continuar incorporando mejoras y nuevas funcionalidades de forma personal tras la finalización del proyecto.
 
-2.- CAPA DE APLICACIÓN (Application Layer):
-  Gestiona la lógica de negocio y los casos de uso del sistema:
-   - usecase: definición de las operaciones disponibles
-   - usecaseImpl: implementación de los casos de uso
-   - ports.in: definición de la entrada al sistema (casos de uso expuestos)
-   - ports.out: definición de las dependencias hacia infraestructura externa
+---
 
-3.- ADAPTADORES DE ENTRADA (Inbound adapters):
-  Responsables de exponer la aplicación al exterior mediante API REST:
-   - Controllers (Spring Boot)
-   - DTOs de entrada y salida
-   - Validación de requests HTTP
+# Objetivo del sistema
 
-4.- ADAPTADORES DE SALIDA (Outbound adapters):
-  Responsables de acceso a la persistencia y sistemas externos:
-   - Repositorios basados en Spring Data MongoDB
-   - Interfaces que extienden MongoRepository
-   - Implementaciones de ports.out
+La aplicación centraliza la gestión de un club de tenis mediante una API REST que permite administrar tanto la actividad diaria del club como la organización de competiciones.
 
-INFRAESTRUCTURA:
-- Spring Boot como framework principal
-- Spring Web para exponer la API REST
-- Spring Data MongoDB para persistencia
-- MongoDB como base de datos NoSQL
-- DTOs para desacoplar API y dominio
+Entre las funcionalidades implementadas destacan:
 
-VISIÓN DEL SISTEMA (FULL-STACK):
-Este backend forma parte de una aplicación full-stack junto con un frontend independiente desarrollado en React.
+* Registro y autenticación de usuarios.
+* Gestión de reservas de pistas mediante franjas horarias.
+* Creación y administración de torneos.
+* Inscripción de jugadores en competiciones.
+* Gestión de usuarios con distintos roles (USER / ADMIN).
+* Administración de pistas, reservas y torneos.
 
-El frontend actúa como cliente de la API REST del backend, consumiendo sus endpoints para todas las funcionalidades del sistema.
+---
 
-La comunicación entre ambos sistemas se realiza mediante HTTP utilizando JSON como formato de intercambio de datos, y la autenticación se basa en JWT con control de roles.
+# Estado del proyecto
 
-Responsabilidades del backend:
-- Gestión de usuarios, reservas y torneos
-- Aplicación de la lógica de negocio
-- Control de permisos mediante roles (USER / ADMIN)
-- Exposición de la API REST consumida por el frontend
+El proyecto se encuentra finalizado en su alcance académico, alcanzando una versión **MVP completamente funcional**.
 
-FRONTEND (CLIENTE DEL SISTEMA):
-El frontend es una aplicación independiente desarrollada con React 18, TypeScript, Vite y Tailwind CSS.
+Aunque cumple con los requisitos definidos durante el desarrollo, todavía existen múltiples posibilidades de ampliación y mejora que seguiré desarrollando sobre este repositorio como parte de mi aprendizaje personal.
 
-Este se encarga de la interfaz de usuario y del consumo de la API del backend para todas las operaciones del sistema.
+---
 
-Las principales funcionalidades del frontend incluyen:
-- Autenticación de usuarios mediante JWT
-- Gestión de reservas de pistas
-- Inscripción y seguimiento de torneos
-- Panel de administración para usuarios con rol ADMIN
+# Mi participación
 
-El sistema ha sido probado mediante demos funcionales en su versión MVP, funcionando de forma integrada con el backend en un entorno de pruebas.
+Este proyecto fue desarrollado de forma colaborativa junto a otros compañeros, por lo que el código mostrado no corresponde únicamente a mi trabajo.
 
-OBJETIVO DE LA ARQUITECTURA:
-Esta arquitectura permite:
-- Separación clara de responsabilidades
-- Independencia del framework en la lógica de negocio
-- Mayor facilidad de mantenimiento y escalabilidad
-- Posibilidad de cambiar infraestructura sin afectar el dominio
-- Testabilidad más sencilla de los casos de uso
+Mi participación se centró principalmente en el desarrollo de funcionalidades del backend relacionadas con la gestión de reservas y torneos, la mejora de distintos endpoints de la API, la documentación del proyecto, la corrección de incidencias detectadas durante el desarrollo y la revisión de código mediante Pull Requests.
+
+A partir de este punto, las nuevas funcionalidades y mejoras incorporadas a este repositorio serán desarrolladas de forma individual.
+
+---
+
+# Tecnologías utilizadas
+
+## Backend
+
+* Java 21
+* Spring Boot
+* Spring Web
+* Spring Security
+* Spring Data MongoDB
+* MongoDB
+* JWT
+* Lombok
+* MapStruct
+* OpenAPI / Swagger
+
+## Arquitectura
+
+El backend sigue una **Arquitectura Hexagonal (Ports & Adapters)** con el objetivo de desacoplar la lógica de negocio de la infraestructura y facilitar el mantenimiento del sistema.
+
+### Dominio
+
+Contiene el núcleo de la aplicación:
+
+* Entidades del negocio.
+* Modelos del sistema.
+* Reglas de dominio.
+
+### Capa de Aplicación
+
+Implementa los casos de uso de la aplicación mediante:
+
+* Use Cases.
+* Implementaciones de casos de uso.
+* Ports In.
+* Ports Out.
+
+### Adaptadores de entrada
+
+Responsables de exponer la API REST.
+
+Incluyen:
+
+* Controllers.
+* DTOs.
+* Validación de peticiones HTTP.
+
+### Adaptadores de salida
+
+Responsables del acceso a la persistencia.
+
+Incluyen:
+
+* Repositorios MongoDB.
+* Implementaciones de los puertos de salida.
+
+---
+
+# Arquitectura Full-Stack
+
+Este backend forma parte de una aplicación Full-Stack cuyo frontend fue desarrollado de manera independiente utilizando:
+
+* React 18
+* TypeScript
+* Vite
+* Tailwind CSS
+
+La comunicación entre ambos sistemas se realiza mediante una API REST utilizando JSON y autenticación basada en JWT.
+
+El backend es responsable de:
+
+* Gestión de usuarios.
+* Gestión de reservas.
+* Gestión de torneos.
+* Aplicación de la lógica de negocio.
+* Control de permisos mediante roles.
+* Exposición de la API consumida por el frontend.
+
+---
+
+# Cómo ejecutar el proyecto
+
+## Requisitos
+
+* Java 21
+* Maven
+* MongoDB
+
+## Pasos
+
+1. Clonar el repositorio.
+
+2. Iniciar MongoDB.
+
+3. Ejecutar la aplicación Spring Boot.
+
+4. Acceder a la documentación de la API mediante Swagger:
+
+```
+http://localhost:8080/swagger-ui/index.html#/
+```
+
+MongoDB crea automáticamente las colecciones necesarias durante la ejecución del proyecto.
+
+---
+
+# Documentación de la API
+
+Toda la API puede probarse desde Swagger.
+
+Desde esta interfaz es posible:
+
+* Crear usuarios.
+* Autenticarse.
+* Gestionar reservas.
+* Administrar torneos.
+* Consultar clasificaciones.
+* Ejecutar el resto de operaciones disponibles en la aplicación.
+
+---
+
+# Mejoras futuras
+
+Este repositorio continuará evolucionando con nuevas funcionalidades desarrolladas de forma individual. Algunas de las mejoras previstas son:
+
+* Simulación automática de torneos y generación de resultados.
+* Ampliación de la gestión de torneos.
+* Incorporación de pruebas unitarias mediante JUnit y Mockito.
+* Mejora de la documentación técnica.
+* Refactorización y optimización de distintos casos de uso.
+* Corrección de incidencias detectadas durante el desarrollo.
+* Incorporación de nuevas funcionalidades para seguir utilizando el proyecto como práctica de desarrollo backend.
+
+---
+
+# Objetivos de la arquitectura
+
+La utilización de Arquitectura Hexagonal permite:
+
+* Separar claramente las responsabilidades del sistema.
+* Desacoplar la lógica de negocio del framework y de la base de datos.
+* Facilitar el mantenimiento y la escalabilidad del proyecto.
+* Permitir la sustitución de componentes de infraestructura con un impacto mínimo sobre el dominio.
+* Favorecer la evolución del proyecto mediante una organización modular del código.
